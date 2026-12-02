@@ -66,6 +66,10 @@ on:
   # work — see "Skip a scheduled run when the live site is already current" below.
   schedule:
     - cron: "*/30 * * * *"
+    # Daily refresh of the download count on the home page, which is measured at deploy time. The
+    # half-hourly run above stops when the live site already announces the current spec version,
+    # so without this one a quiet repository would never redeploy.
+    - cron: "17 3 * * *"
 
 # Read-only at the workflow level; the two jobs below grant themselves exactly what they each
 # need, narrowly, and nothing more.
@@ -203,6 +207,7 @@ jobs:
         id: registries
         env:
           PINNED_SHA: ${{ steps.pin.outputs.sha }}
+          EVENT_SCHEDULE: ${{ github.event.schedule }}
         run: |
           set -euo pipefail
 
@@ -229,7 +234,8 @@ jobs:
           # request against the live site rather than a checkout, an npm ci and a full rebuild.
           # An unreadable answer falls through to the real work: a redundant deploy of identical
           # bytes is harmless, a missed one is not.
-          if [ "${GITHUB_EVENT_NAME}" = "schedule" ]; then
+          # The daily run exists to redeploy anyway, so it skips this shortcut.
+          if [ "${GITHUB_EVENT_NAME}" = "schedule" ] && [ "${EVENT_SCHEDULE}" != "17 3 * * *" ]; then
             live=$(curl -sfS --max-time 20 "https://polytypo.dev/" 2>/dev/null \
               | grep -oE 'spec [0-9]+\.[0-9]+\.[0-9]+' | head -1 | cut -d' ' -f2 || true)
             if [ -n "${live}" ] && at_least "${spec_version}" "${live}"; then
