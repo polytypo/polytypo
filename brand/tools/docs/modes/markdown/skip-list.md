@@ -49,7 +49,7 @@ HTML element names compare case-insensitively, JSX names case-sensitively. `<Cod
 
 ## Why code is recognised by the dialect, not by how it looks
 
-The skipped regions are the dialect's own structural ones. CommonMark calls an indented block code at four spaces; at two spaces it is an ordinary paragraph, so a JSON sample indented by two spaces comes back with curly quotes. MDX has no indented code at all, so there even four spaces is prose, and a brace inside it is a JSX expression: the same sample throws `POLYTYPO_MALFORMED_INPUT`. A fence or a code span is the only marker that means code in both dialects.
+The skipped regions are the dialect’s own structural ones. CommonMark calls an indented block code at four spaces; at two spaces it is an ordinary paragraph, so a JSON sample indented by two spaces comes back with curly quotes. MDX has no indented code at all, so there even four spaces is prose, and a brace inside it is a JSX expression: the same sample throws `POLYTYPO_MALFORMED_INPUT`. A fence or a code span is the only marker that means code in both dialects.
 
 ## Related
 

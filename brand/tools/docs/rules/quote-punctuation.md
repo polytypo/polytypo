@@ -1,5 +1,5 @@
 ---
-title: quote-punctuation
+title: Quote punctuation
 seo_title: The quote-punctuation rule moves a comma or full stop inside the closing quotation mark
 description: The opt-in quote-punctuation rule moves a comma or full stop from after a closing quotation mark to before it, for the locale whose convention puts it there, and declines wherever the placement depends on meaning.
 section: rules

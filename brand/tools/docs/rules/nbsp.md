@@ -19,7 +19,7 @@ A no-break space looks like an ordinary space, but the browser never breaks a li
 | No-break space, `U+00A0` | `&nbsp;` (also `&NonBreakingSpace;`), `&#160;`, `&#xA0;`, or the character itself |
 | Narrow no-break space, `U+202F` | `&#8239;`, `&#x202F;`, or the character itself. There is no named reference |
 
-Use `U+202F` where a narrow gap is the convention, such as before French `? ! ;`, and check that your font has a glyph for it (see "Narrow versus ordinary no-break space" below).
+Use `U+202F` where a narrow gap is the convention, such as before French `? ! ;`, and check that your font has a glyph for it (see “Narrow versus ordinary no-break space” below).
 
 You do not have to type either one by hand. In [`html` mode](/docs/modes/html/) polytypo inserts and converts these spaces in the text of the document, per locale, and leaves tags, attributes and existing character references exactly as written. It writes the characters themselves, not entities.
 
@@ -135,7 +135,7 @@ locale: de-DE
 Es sind 20 km und 5 %.
 ```
 
-Which list a unit goes in is the locale's call, taken from its national sources: where they allow both forms the locale writes the closed one, and where only the spaced form is attested it writes the space. In de-DE `20km` and `50%` both come out with a no-break space, and in ru `50 %` comes out closed.
+Which list a unit goes in is the locale’s call, taken from its national sources: where they allow both forms the locale writes the closed one, and where only the spaced form is attested it writes the space. In de-DE `20km` and `50%` both come out with a no-break space, and in ru `50 %` comes out closed.
 
 ```example
 locale: de-DE
@@ -169,7 +169,7 @@ A capital letter and a full stop that follow a lowercase letter and a full stop,
 
 ### Space inside quotation pairs (N8)
 
-When a pair's `innerSpace` is `nbsp`, as it is for the French primary pair, N8 inserts or converts the space inside the guillemets. A spaced input and an unspaced input end up the same:
+When a pair’s `innerSpace` is `nbsp`, as it is for the French primary pair, N8 inserts or converts the space inside the guillemets. A spaced input and an unspaced input end up the same:
 
 ```example
 locale: fr

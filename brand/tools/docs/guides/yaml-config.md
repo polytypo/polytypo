@@ -6,7 +6,7 @@ section: guides
 order: 30
 ---
 
-Config files, OpenAPI documents and CI workflows contain sentences (`description`, `summary`, `title`) next to things a machine reads (`run`, `image`, `operationId`). Nothing in YAML's syntax tells them apart. `yaml` mode solves this by making you name the keys: only the values of those keys are typeset, and the rest of the file comes back byte for byte.
+Config files, OpenAPI documents and CI workflows contain sentences (`description`, `summary`, `title`) next to things a machine reads (`run`, `image`, `operationId`). Nothing in YAML’s syntax tells them apart. `yaml` mode solves this by making you name the keys: only the values of those keys are typeset, and the rest of the file comes back byte for byte.
 
 The goal of this guide: typeset the descriptions in an OpenAPI file without touching anything else.
 
@@ -111,11 +111,11 @@ The value is untouched because the apostrophe is written `''`. If your files use
 
 ### Block scalars
 
-For `|` and `>` blocks (with any chomping or indentation indicator), each non-blank content line is processed on its own. The header, the indentation and the trailing line breaks are never touched, so a block's chomping behaviour cannot change.
+For `|` and `>` blocks (with any chomping or indentation indicator), each non-blank content line is processed on its own. The header, the indentation and the trailing line breaks are never touched, so a block’s chomping behaviour cannot change.
 
 ## Colons and hashes inside plain scalars
 
-Inside a plain scalar, a `:` and a `#` are never edited, and a replacement that would grow against one of them is dropped. This protects the document's structure: a `-spaced` dash replacement next to a colon could turn a plain value into a mapping or into a comment.
+Inside a plain scalar, a `:` and a `#` are never edited, and a replacement that would grow against one of them is dropped. This protects the document’s structure: a `-spaced` dash replacement next to a colon could turn a plain value into a mapping or into a comment.
 
 For example, in French the colon and the exclamation mark take a no-break space inside a quoted title; a plain value that contains `: ` is not a plain scalar at all and is skipped:
 
@@ -133,7 +133,7 @@ The first line contains `: ` in its value, so it is not a valid plain scalar and
 
 ## Pitfalls
 
-- **Do not list a machine-read key.** `run`, `image`, `if`, `pattern` and `name` often hold shell, templates or identifiers. Typesetting a workflow's `run` can break the script; that is why the keys are yours to name.
+- **Do not list a machine-read key.** `run`, `image`, `if`, `pattern` and `name` often hold shell, templates or identifiers. Typesetting a workflow’s `run` can break the script; that is why the keys are yours to name.
 - **A miss is silent.** Values skipped by the table above are not reported. If a value you expected to change did not, check its form first.
 - **Frontmatter in Markdown** uses the same scan through a different option: see [MDX content](/docs/guides/mdx-content/#frontmatter).
 - **Run it anywhere in a pipeline:** the output of a run is unchanged by a second run, so it is safe in a pre-commit hook.

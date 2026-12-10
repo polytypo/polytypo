@@ -1,5 +1,5 @@
 ---
-title: spaces
+title: Spaces
 seo_title: The spaces rule collapses double spaces and fixes punctuation spacing
 description: The spaces rule collapses runs of ordinary spaces, removes spaces before punctuation and inside brackets, and leaves indentation, hard breaks and emoticons alone.
 section: rules
@@ -147,7 +147,7 @@ The other rules still run, in their usual order.
 ## Related
 
 - [ellipsis](/docs/rules/ellipsis/): converts the dot runs that `spaces` leaves in place.
-- [nbsp](/docs/rules/nbsp/): re-inserts the locale's no-break space before punctuation.
+- [nbsp](/docs/rules/nbsp/): re-inserts the locale’s no-break space before punctuation.
 - [Rule order](/docs/concepts/rule-order/)
 - [Idempotency](/docs/concepts/idempotency/)
 - [Span model](/docs/concepts/span-model/)

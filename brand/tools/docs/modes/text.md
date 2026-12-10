@@ -24,7 +24,7 @@ locale: fr
 Il a dit : « Vraiment ? » ... Non !
 ```
 
-The same call works on any locale; the rules apply that locale's conventions. Both examples above are one string in, one string out: nothing is parsed, so nothing is skipped.
+The same call works on any locale; the rules apply that locale’s conventions. Both examples above are one string in, one string out: nothing is parsed, so nothing is skipped.
 
 ## What text mode will typeset that you did not mean
 

@@ -78,7 +78,7 @@ Run `node typeset.mjs` to rewrite, `node typeset.mjs --check` to fail a CI job w
 
 ### What it does to a file
 
-With `content/en/post.mdx` containing frontmatter, a link, a code span and a component, this is what the script's call produces:
+With `content/en/post.mdx` containing frontmatter, a link, a code span and a component, this is what the script’s call produces:
 
 ```example
 locale: en-US
@@ -132,7 +132,7 @@ Call it where imported or untrusted copy reaches a render, not on every keystrok
 
 ## Pitfalls
 
-- **One locale per call.** A file that mixes languages is typeset entirely by one locale's conventions. Split such content, or process the sections separately with their own locale.
+- **One locale per call.** A file that mixes languages is typeset entirely by one locale’s conventions. Split such content, or process the sections separately with their own locale.
 - **Unknown locale throws.** `POLYTYPO_UNKNOWN_LOCALE` means the directory name is not a supported code. In the script above a stray `content/drafts/` directory would stop the run; map directory names to locales explicitly if your layout is not purely locale-first.
 - **MDX that does not parse throws.** An autolink such as `<https://example.com>` is not valid MDX and raises `POLYTYPO_MALFORMED_INPUT`. The script reports the file and carries on; fix the source or change it to `[text](url)`.
 - **Frontmatter is skipped unless you name keys.** Without `frontmatterKeys`, the headline in your frontmatter stays as authored.

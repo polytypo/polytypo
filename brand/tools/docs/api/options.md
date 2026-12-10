@@ -43,7 +43,7 @@ Optional, and meaningful only when `mode` is `"markdown"` (spec 1.7.0). Names th
 
 ## rules
 
-A map from rule id to boolean. `{ dashes: false }` switches a default-on rule off. `quote-punctuation` is the one rule that is off by default: `{ "quote-punctuation": true }` switches it on. Absence of a key always means that rule's own default. Turning a rule off removes it from the pipeline and never reorders the rest. An unrecognised rule id throws `POLYTYPO_UNKNOWN_RULE`.
+A map from rule id to boolean. `{ dashes: false }` switches a default-on rule off. `quote-punctuation` is the one rule that is off by default: `{ "quote-punctuation": true }` switches it on. Absence of a key always means that rule’s own default. Turning a rule off removes it from the pipeline and never reorders the rest. An unrecognised rule id throws `POLYTYPO_UNKNOWN_RULE`.
 
 ```example
 locale: en-US
@@ -56,7 +56,7 @@ With `dashes` off and `ranges` on, the parenthetical `--` is left alone and the 
 
 ## narrowNbsp
 
-`"nbsp"` makes the engine emit `U+00A0` wherever it would emit `U+202F`, the narrow no-break space that many common typefaces do not carry. The default is `"narrow"`. The option moves the rule's target rather than cleaning up afterwards, so the result is still a fixed point. Any other value throws `POLYTYPO_INVALID_OPTION`. It is checked whether or not `nbsp` is enabled, because the check belongs to the call.
+`"nbsp"` makes the engine emit `U+00A0` wherever it would emit `U+202F`, the narrow no-break space that many common typefaces do not carry. The default is `"narrow"`. The option moves the rule’s target rather than cleaning up afterwards, so the result is still a fixed point. Any other value throws `POLYTYPO_INVALID_OPTION`. It is checked whether or not `nbsp` is enabled, because the check belongs to the call.
 
 ```example
 locale: fr

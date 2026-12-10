@@ -6,7 +6,7 @@ section: concepts
 order: 60
 ---
 
-Four of the characters polytypo writes have no visible glyph in normal text, or look like something else. They are what make the output behave correctly at line ends. They are also what you are looking at when a diff shows a line "changed" that looks the same.
+Four of the characters polytypo writes have no visible glyph in normal text, or look like something else. They are what make the output behave correctly at line ends. They are also what you are looking at when a diff shows a line “changed” that looks the same.
 
 | Code point | Name | Inserted by | Purpose |
 | --- | --- | --- | --- |
@@ -61,7 +61,7 @@ pages 5-10
 The examples on this site make these characters visible: changed characters are highlighted, and non-printing ones are drawn as symbols. In your own tooling:
 
 - In JavaScript, `JSON.stringify` does not escape them. Replace them yourself, for example `s.replace(/[  ‑⁠]/g, c => "\\u" + c.codePointAt(0).toString(16))`.
-- Most editors have a "render whitespace" or "show invisibles" option.
+- Most editors have a “render whitespace” or “show invisibles” option.
 - A `U+00A0` or `U+202F` looks like a space and does not break; a `U+2011` looks like a hyphen; a `U+2060` looks like nothing at all.
 
 ## Fonts that lack `U+202F`
@@ -75,7 +75,7 @@ narrowNbsp: nbsp
 Quoi ? Oui !
 ```
 
-The substitution is applied to the rule's target, not to its output, so the result stays [idempotent](/docs/concepts/idempotency/) under the same option. Text produced with `narrowNbsp: "nbsp"` is not a fixed point of the default setting, which would turn those `U+00A0` characters back into `U+202F`. Keep the option the same across runs. Any value other than `"narrow"` or `"nbsp"` throws `POLYTYPO_INVALID_OPTION`.
+The substitution is applied to the rule’s target, not to its output, so the result stays [idempotent](/docs/concepts/idempotency/) under the same option. Text produced with `narrowNbsp: "nbsp"` is not a fixed point of the default setting, which would turn those `U+00A0` characters back into `U+202F`. Keep the option the same across runs. Any value other than `"narrow"` or `"nbsp"` throws `POLYTYPO_INVALID_OPTION`.
 
 There is no option for `U+2060` and none for `U+2011`. Turn `ranges` off with `rules: { ranges: false }` to emit no word joiner, and `rules: { hyphen: false }` to emit no non-breaking hyphen. A word joiner is also carried along when a range is copied out of a page.
 

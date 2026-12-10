@@ -42,7 +42,7 @@ use Polytypo\Polytypo;
 Polytypo::transform($input, 'de');
 ```
 
-Every option is available in every runtime under that language's naming. The [options](/docs/api/options/) page lists them. Each [runtime page](/docs/runtimes/javascript/) shows the full call shape.
+Every option is available in every runtime under that language’s naming. The [options](/docs/api/options/) page lists them. Each [runtime page](/docs/runtimes/javascript/) shows the full call shape.
 
 ## Return value
 

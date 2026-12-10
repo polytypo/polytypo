@@ -48,7 +48,7 @@ npm i --no-save @resvg/resvg-js       # one-off, PNG rasteriser
 node brand/tools/render.mjs           # PNG exports + social card
 npm run gen:brandbook                 # BRANDBOOK.html — also part of `npm run generate:all`
 npx tsx brand/tools/gen_examples.ts   # promo/examples.json, straight from the engine
-python3 brand/tools/build_promo.py    # promo/index.html and the other four promo pages
+python3 brand/tools/build_promo.py    # promo/index.html and every other page of the site
 python3 brand/tools/gen_readmes.py    # README.md
 ```
 

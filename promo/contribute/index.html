@@ -54,7 +54,8 @@
 </header>
 
 <section id="discuss">
-  <h3>Discuss before you change</h3>
+  <p class="eyebrow">Before you start</p>
+  <h2>Discuss before you change</h2>
   <p>
     Questions, locale ideas and disagreements about a rule belong in
     <a href="https://github.com/polytypo/polytypo/discussions">GitHub Discussions</a>. Once a change
@@ -63,39 +64,40 @@
 </section>
 
 <section id="contribute">
-  <h3>Adding a locale</h3>
+  <p class="eyebrow">Locales</p>
+  <h2>Adding a locale</h2>
   <p>
-    This is the sequence every locale is added through. <code>xx</code> stands for the new locale's
+    This is the sequence every locale is added through. <code>xx</code> stands for the new locale’s
     tag.
   </p>
   <ol class="steps">
     <li>
-      <h4>
+      <h3>
         Read
         <a href="https://github.com/polytypo/polytypo/blob/main/spec/schema/locale.schema.json"
           ><code>spec/schema/locale.schema.json</code></a
         >
-      </h4>
+      </h3>
       <p>
         It defines what a locale file may say: quote glyphs and inner-space rule, the parenthetical
         and range dash convention, whether ellipsis abbreviates after terminal punctuation,
         hyphen-binding word lists, and the no-break-space triggers. Literal strings, literal code
         points, string lists and enum values only — no regex, no priority numbers, no conditionals.
-        If the locale needs a distinction the schema can't express, that is a spec discussion, not a
+        If the locale needs a distinction the schema can’t express, that is a spec discussion, not a
         workaround in the locale file.
       </p>
     </li>
     <li>
-      <h4>
+      <h3>
         Write <code>xx.json</code> in
         <a href="https://github.com/polytypo/polytypo/tree/main/spec/locales"
           ><code>spec/locales/</code></a
         >
-      </h4>
+      </h3>
       <p>
         One field at a time, each backed by a citation in the mandatory <code>sources</code>
         array — a national style guide, a standards body (Accademia della Crusca, a major dictionary
-        or publisher's house style), never a blog post or a contributor's own habit. A locale is
+        or publisher’s house style), never a blog post or a contributor’s own habit. A locale is
         accepted only as the triple this project requires: data, fixtures, citation. Where the
         source exists but is paywalled, the entry names the prevailing form it standardises on and
         is marked as a decision rather than a citation — uniform everywhere beats correct in a book
@@ -103,12 +105,12 @@
       </p>
     </li>
     <li>
-      <h4>
+      <h3>
         Add cases to <code>xx.json</code> in
         <a href="https://github.com/polytypo/polytypo/tree/main/spec/fixtures"
           ><code>spec/fixtures/</code></a
         >
-      </h4>
+      </h3>
       <p>
         One <code>{ "in", "out", "rule" }</code> pair per behaviour the citation asserts, plus at
         least one edge case per rule — the ordinary sentence is not the interesting test, the nested
@@ -117,43 +119,46 @@
       </p>
     </li>
     <li>
-      <h4>
+      <h3>
         Register it in
         <a href="https://github.com/polytypo/polytypo/blob/main/spec/locales/registry.json"
           ><code>spec/locales/registry.json</code></a
         >
-      </h4>
+      </h3>
       <p>
         Add <code>"xx"</code> to the <code>locales</code> array. Only add an alias if the fallback
         is itself a cited decision, not a guess of convenience.
       </p>
     </li>
     <li>
-      <h4>Validate and test</h4>
+      <h3>Validate and test</h3>
       <p>
         <code>npm run validate:spec</code> checks the file against the schema and NFC-normalizes it;
-        <code>npm test</code> checks the structure and citations of the new fixtures. Each runtime's
+        <code>npm test</code> checks the structure and citations of the new fixtures. Each runtime’s
         conformance suite then runs every fixture, and every fixture doubles as an idempotency case.
         All of it must be green — a red run blocks the locale, not just a warning.
       </p>
     </li>
     <li>
-      <h4>Open a pull request</h4>
+      <h3>Open a pull request</h3>
       <p>
         Disagreements about what a locale actually does are settled by citation, not preference — if
         a review turns up a more normative source, that source wins, not whoever argued longer.
       </p>
     </li>
   </ol>
+</section>
 
-  <h3>Changing or adding a rule</h3>
+<section id="rules">
+  <p class="eyebrow">Rules</p>
+  <h2>Changing or adding a rule</h2>
   <p>Rules are cross-locale algorithms, not per-locale code.</p>
   <ul>
     <li>
       <a href="https://github.com/polytypo/polytypo/blob/main/spec/rules/order.json"
         ><code>spec/rules/order.json</code></a
       >
-      is the single source of truth for a rule's id, pipeline order, default and which locale fields
+      is the single source of truth for a rule’s id, pipeline order, default and which locale fields
       it reads.
     </li>
     <li>
@@ -161,7 +166,7 @@
         ><code>spec/rules/&lt;id&gt;.md</code></a
       >
       is normative prose written <em>before</em> the implementation — extracting a spec from a
-      finished implementation is exactly the rework this project's spec-first discipline exists to
+      finished implementation is exactly the rework this project’s spec-first discipline exists to
       avoid.
     </li>
     <li>
@@ -174,7 +179,7 @@
   <p>Implementation constraints that are already binding, across all five runtimes:</p>
   <ul>
     <li>
-      No regex in a rule (Go's RE2 has no lookbehind — a rule is a single left-to-right scan over
+      No regex in a rule (Go’s RE2 has no lookbehind — a rule is a single left-to-right scan over
       code points with explicit lookaround).
     </li>
     <li>Index by Unicode code point rather than a native string.</li>

@@ -6,7 +6,7 @@ section: rules
 order: 60
 ---
 
-The `quotes` rule finds quotation marks in the text and replaces them with the pair of glyphs the locale prescribes. A quotation inside a quotation gets the locale's secondary pair, so one input turns into different output in English, German, French or Polish. It also removes stray spaces just inside a pair where the locale writes none.
+The `quotes` rule finds quotation marks in the text and replaces them with the pair of glyphs the locale prescribes. A quotation inside a quotation gets the locale’s secondary pair, so one input turns into different output in English, German, French or Polish. It also removes stray spaces just inside a pair where the locale writes none.
 
 It runs fifth in the pipeline (order 40), before [apostrophe](/docs/rules/apostrophe/), and is on by default in every mode.
 
@@ -16,13 +16,13 @@ The rule looks at every quote mark in the text: straight (`"` and `'`) and typog
 
 1. **Classify each mark.** A mark can *open* when it follows a space, an opening bracket, a dash, another quote mark or the start of the text, and is followed by non-space content. It can *close* when it follows non-space content and is followed by a space, punctuation, a dash, another quote mark or the end of the text. The space just inside the mark is ignored for this decision, so `" hello"` still opens. The space on the outside is evidence and is read literally: `"hi" to me` closes because a space follows it.
 2. **Pair marks.** Marks are paired like brackets, using one stack for double-width marks (`"` `«` `“` `„` and so on) and one for single-width marks (`'` `‘` `’` `‹` `›`). A closing mark takes the nearest open mark on its own stack. A pair that encloses nothing but spaces is not formed.
-3. **Assign glyphs by depth.** The depth of a pair is one plus the number of pairs that enclose it. Odd depth takes the locale's primary pair, even depth the secondary pair, alternating further down. Depth decides the glyphs, not the width of the mark the author typed, so an outer pair typed with single marks still receives the primary pair.
+3. **Assign glyphs by depth.** The depth of a pair is one plus the number of pairs that enclose it. Odd depth takes the locale’s primary pair, even depth the secondary pair, alternating further down. Depth decides the glyphs, not the width of the mark the author typed, so an outer pair typed with single marks still receives the primary pair.
 4. **Check the result.** The rule renders the pairing it intends to apply, runs the pairing again over that rendering, and drops pairs until the second pass reproduces exactly the pairs it started from. This is what keeps [idempotency](/docs/concepts/idempotency/) intact when converting marks changes how their neighbours read. In ordinary text the first check passes and nothing is dropped.
 5. **Emit edits.** Only marks whose glyph changes are edited, and only inner spaces that should go are deleted.
 
 ## Examples
 
-Straight marks, one level of nesting, in en-US. The inner pair is the secondary pair, and the apostrophe in *don't* is left for the next rule:
+Straight marks, one level of nesting, in en-US. The inner pair is the secondary pair, and the apostrophe in *don’t* is left for the next rule:
 
 ```example
 locale: en-US
@@ -86,7 +86,7 @@ locale: en-GB
 “Already curly,” he said, and "this too."
 ```
 
-Guillemets from another language convert to the locale's own pair. Spaces just inside the old marks are removed, because German writes none:
+Guillemets from another language convert to the locale’s own pair. Spaces just inside the old marks are removed, because German writes none:
 
 ```example
 locale: de-DE
@@ -163,9 +163,9 @@ locale: en-US
 He said "" then left.
 ```
 
-- **Spaces next to the marks.** Spaces inside the pair go when the locale's `innerSpace` is `none`, and only when the next character is a letter, a digit or another quote mark. A space in front of a dash is kept, so `" --x"` loses no space and the glyphs still convert. A line break is never deleted or crossed by a space-skipping check, so a mark at the end of a line does not open across it. Outer spaces are never touched.
+- **Spaces next to the marks.** Spaces inside the pair go when the locale’s `innerSpace` is `none`, and only when the next character is a letter, a digit or another quote mark. A space in front of a dash is kept, so `" --x"` loses no space and the glyphs still convert. A line break is never deleted or crossed by a space-skipping check, so a mark at the end of a line does not open across it. Outer spaces are never touched.
 - **Pairs across blocks.** Pairing runs over the whole text unit. A quotation can span a blank line in `text` mode, and an unclosed mark can pair with one much further on. In `html` and `markdown` modes a quotation can open before an inline element and close after it.
-- **Possessives next to markup.** In `html` and `markdown`, a mark written flush against an inline span, such as `` `x`'s `` or `<code>x</code>'s`, is read through the locale's `elisionClitics` list, so the possessive stays an apostrophe and does not open or close a quotation:
+- **Possessives next to markup.** In `html` and `markdown`, a mark written flush against an inline span, such as `` `x`'s `` or `<code>x</code>'s`, is read through the locale’s `elisionClitics` list, so the possessive stays an apostrophe and does not open or close a quotation:
 
 ```example
 locale: en-GB

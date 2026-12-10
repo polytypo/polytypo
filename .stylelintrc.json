@@ -1,0 +1,8 @@
+{
+  "rules": {
+    "declaration-property-value-disallowed-list": {
+      "/^(?!--)/": ["/#[0-9a-f]{3,8}\\b/i"],
+      "/^(font-size|border-radius|gap|row-gap|column-gap)$/": ["/^-?\\d*\\.?\\d+px$/"]
+    }
+  }
+}

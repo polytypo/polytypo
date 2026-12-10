@@ -19,6 +19,8 @@
 <section id="pages">{{doc_index}}</section>
 
 <section id="use">
+  <p class="eyebrow">Call it</p>
+  <h2>The same call in every runtime.</h2>
   <div class="tabs" id="lang-tabs"></div>
   <div id="lang-panes">{{code_panes}}</div>
   <p>
@@ -94,7 +96,7 @@
     <div class="card">
       <h3>No regex in the core</h3>
       <p>
-        Go's RE2 has no lookbehind. A rule written as a clever regex in one language is a rule
+        Go’s RE2 has no lookbehind. A rule written as a clever regex in one language is a rule
         rewritten from scratch in the next. Rules are a single left-to-right scan over code points
         with explicit lookaround.
       </p>
@@ -116,8 +118,8 @@
     <div class="card">
       <h3>{{Locale_count}} correct beats fifty guessed</h3>
       <p>
-        The competing library with fifty locales guesses most of them. When the choice is "add a
-        language" or "make an existing one provably correct", this project picks correctness.
+        The competing library with fifty locales guesses most of them. When the choice is “add a
+        language” or “make an existing one provably correct”, this project picks correctness.
       </p>
     </div>
     <div class="card">
@@ -133,7 +135,7 @@
 
 <section id="typing">
   <p class="eyebrow">Before the text ever reaches a build step</p>
-  <h2>Type it right in the first place: Ilya Birman's Typography Layout.</h2>
+  <h2>Type it right in the first place: Ilya Birman’s Typography Layout.</h2>
   <p>
     polytypo fixes text that has already been written. It is a repair pass — useful in a CMS, a
     build step, a content pipeline. But the best em dash is the one you typed on purpose, and for
@@ -143,7 +145,7 @@
   <p>
     <strong
       ><a href="https://ilyabirman.net/typography-layout/" target="_blank" rel="noopener noreferrer"
-        >Ilya Birman's Typography Layout</a
+        >Ilya Birman’s Typography Layout</a
       ></strong
     >
     is what we recommend, without reservation. It leaves your usual layout alone and adds the
@@ -171,12 +173,12 @@
       <h3>Where each one wins</h3>
       <p>
         The layout works where a person types. polytypo works where nobody is typing at all:
-        imported catalogues, user submissions, migrated content, other people's Markdown.
+        imported catalogues, user submissions, migrated content, other people’s Markdown.
       </p>
     </div>
   </div>
   <p>
-    No affiliation, no arrangement — just the tool this project's author actually uses. Available
+    No affiliation, no arrangement — just the tool this project’s author actually uses. Available
     for macOS and Windows at
     <a href="https://ilyabirman.net/typography-layout/" target="_blank" rel="noopener noreferrer"
       >ilyabirman.net/typography-layout</a
@@ -186,12 +188,12 @@
 
 <section id="badge-notes">
   <p class="eyebrow">Embedding the badge</p>
-  <h2>What the badge needs, and what it does when it doesn't get it.</h2>
+  <h2>What the badge needs, and what it does when it doesn’t get it.</h2>
   <p>
     The span you paste is empty; the script fills it in. So if the script never runs — a Content
-    Security Policy, a blocker, a loading strategy that doesn't fire — the span stays empty and
+    Security Policy, a blocker, a loading strategy that doesn’t fire — the span stays empty and
     nothing appears. The script cannot report that itself, since it never ran: what you have is the
-    browser's own evidence, a CSP violation or a failed request, so check that <code>badge.js</code>
+    browser’s own evidence, a CSP violation or a failed request, so check that <code>badge.js</code>
     was requested and executed before you look anywhere else. Every failure the script
     <em>can</em> see it writes to the console, prefixed <code>polytypo badge:</code>.
   </p>
@@ -210,7 +212,7 @@
     by site. The link is the only place that value appears: the script sends nothing by itself.
   </p>
   <p>
-    <code>async</code> in the snippet is about your own page's load order and nothing else: once the
+    <code>async</code> in the snippet is about your own page’s load order and nothing else: once the
     file is evaluated, rendering is a synchronous read from that table. An unknown
     <code>data-polytypo-lang</code> or <code>data-polytypo-theme</code> renders English and the
     light theme rather than throwing, so a locale code where a language code belongs (<code

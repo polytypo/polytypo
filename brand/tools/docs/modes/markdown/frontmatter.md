@@ -30,7 +30,7 @@ date: 2026-09-26
 "Body" text.
 ```
 
-`title` and `description` change; `slug`, `date`, the delimiters and the body's own treatment do not. Without the option the whole block comes back as written:
+`title` and `description` change; `slug`, `date`, the delimiters and the body’s own treatment do not. Without the option the whole block comes back as written:
 
 ```example
 locale: en-US
@@ -66,7 +66,7 @@ See [YAML quoting](/docs/modes/yaml/quoting/) for the full list.
 
 ### TOML
 
-A TOML block (`+++`) is skipped whole, with the option given or not. TOML's quoting is a second grammar with its own escapes and multi-line forms, so the block yields no spans.
+A TOML block (`+++`) is skipped whole, with the option given or not. TOML’s quoting is a second grammar with its own escapes and multi-line forms, so the block yields no spans.
 
 ## Where the block begins and ends
 

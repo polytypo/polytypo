@@ -6,14 +6,14 @@ section: concepts
 order: 50
 ---
 
-`transform` needs exactly one locale, named by the required `locale` option. Resolution turns the tag you pass into one of the {{locale_count}} supported locales, or throws `POLYTYPO_UNKNOWN_LOCALE`. There is no default locale, and no fallback to English or to any "nearest" language.
+`transform` needs exactly one locale, named by the required `locale` option. Resolution turns the tag you pass into one of the {{locale_count}} supported locales, or throws `POLYTYPO_UNKNOWN_LOCALE`. There is no default locale, and no fallback to English or to any “nearest” language.
 
-The algorithm is specified in the spec and is the same in all five runtimes. It does not use the platform's locale-negotiation library, because those libraries disagree with each other and will return a best guess for a language the tool has never heard of. Applying Finnish rules to a Portuguese text silently is worse than an error.
+The algorithm is specified in the spec and is the same in all five runtimes. It does not use the platform’s locale-negotiation library, because those libraries disagree with each other and will return a best guess for a language the tool has never heard of. Applying Finnish rules to a Portuguese text silently is worse than an error.
 
 ## How it works
 
 1. **Presence.** A missing, `null`, empty or non-string `locale` throws.
-2. **Canonicalisation.** `_` becomes `-`, the language part is lowercased, the region part uppercased. This uses plain ASCII arithmetic, so the host's own locale (a Turkish machine, for example) has no effect. `EN_us`, `en-US` and `en_US` are the same tag.
+2. **Canonicalisation.** `_` becomes `-`, the language part is lowercased, the region part uppercased. This uses plain ASCII arithmetic, so the host’s own locale (a Turkish machine, for example) has no effect. `EN_us`, `en-US` and `en_US` are the same tag.
 3. **Shape check.** Only two shapes are accepted: two letters (`de`), or two letters, a hyphen and two letters (`de-AT`). Three-letter codes (`eng`), script subtags (`sr-Latn`), numeric regions (`es-419`) and `und` throw.
 4. **Resolve.**
    1. If the tag is a supported locale, use it.

@@ -93,7 +93,7 @@ mode: html
 
 - **Rules do not work across a boundary.** A dash next to a boundary, a number next to a unit across a boundary, a hyphenated form split by a tag, and `(c` followed by `)` in a separate span are all left alone. Missing a conversion is the accepted cost; damaging markup is not.
 - **A span edge is the end of the text for deletion.** `spaces` does not delete a space at the edge of a span, because the character beyond it is markup and may be the only separator between two inline elements.
-- **No edit may grow a span's edge.** An edit that would put a new space, or any other added character, at the very start or end of a span is discarded. In a `-spaced` dash locale, `a<em>--</em>b` stays as written rather than becoming `a<em> – </em>b`:
+- **No edit may grow a span’s edge.** An edit that would put a new space, or any other added character, at the very start or end of a span is discarded. In a `-spaced` dash locale, `a<em>--</em>b` stays as written rather than becoming `a<em> – </em>b`:
 
 ```example
 locale: de-DE

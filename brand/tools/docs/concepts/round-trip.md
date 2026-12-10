@@ -8,7 +8,7 @@ order: 20
 
 In `html`, `markdown` and `yaml` mode, `transform` returns the input source with a set of disjoint substring replacements applied at recorded offsets. No other byte of the input changes.
 
-This is stronger than "unchanged when nothing needs fixing". The parser, where there is one, is used only to find where the prose is. It is then discarded. The document is never rebuilt from a parse tree, so nothing a serialiser would normalise can change.
+This is stronger than “unchanged when nothing needs fixing”. The parser, where there is one, is used only to find where the prose is. It is then discarded. The document is never rebuilt from a parse tree, so nothing a serialiser would normalise can change.
 
 ## How it works
 

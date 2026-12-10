@@ -66,7 +66,7 @@ Polytypo::analyze('Wait... "really"?', 'en-US');
 
 ## What is not guaranteed
 
-The list is a report, not a patch. How one visible change is split into records, such as one edit or two, is each runtime's own account of its work, and runtimes are not required to produce identical lists. The output of `transform` is the only byte-level contract: to get the text, call `transform`.
+The list is a report, not a patch. How one visible change is split into records, such as one edit or two, is each runtime’s own account of its work, and runtimes are not required to produce identical lists. The output of `transform` is the only byte-level contract: to get the text, call `transform`.
 
 Two rules may also touch the same original range, and both changes are reported in original coordinates. In French, `spaces` deletes the space before `:` and `nbsp` inserts a no-break space at the same place:
 

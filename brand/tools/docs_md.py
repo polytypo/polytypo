@@ -12,6 +12,8 @@ does not exist fails the build.
 import html as H
 import re
 
+from ui_components import heading
+
 FENCE = re.compile(r"^(`{3,})(\w*)\s*$")
 HEADING = re.compile(r"^(#{2,4})\s+(.+?)\s*$")
 BULLET = re.compile(r"^[-*]\s+(.*)$")
@@ -121,10 +123,7 @@ class Renderer:
                 hid = self.heading_id(text)
                 if level == 2:
                     self.toc.append((hid, re.sub(r"`", "", text)))
-                out.append(
-                    f'<h{level} id="{hid}">{self.inline(text)} '
-                    f'<a class="anchor" href="#{hid}" aria-label="Link to this section">#</a></h{level}>'
-                )
+                out.append(heading(level, self.inline(text), hid))
                 i += 1
                 continue
             if line.strip() == "---":

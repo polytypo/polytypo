@@ -12,7 +12,7 @@ The goal of this guide: a call you can run over every post, a clear picture of w
 
 ## Steps
 
-1. Call `transform` with `mode: "markdown"`, `dialect: "mdx"` and the post's locale.
+1. Call `transform` with `mode: "markdown"`, `dialect: "mdx"` and the post’s locale.
 2. Name the frontmatter keys that hold prose in `frontmatterKeys`.
 3. Handle `POLYTYPO_MALFORMED_INPUT` for files that are not valid MDX.
 
@@ -113,7 +113,7 @@ The frontmatter block is its own text unit. An unbalanced quotation mark in `tit
 
 ### Single-quoted values
 
-The block is read with the same scan as [YAML mode](/docs/modes/yaml/), which declines a single-quoted value that contains `''` (YAML's way of writing an apostrophe inside single quotes). That value comes back untouched:
+The block is read with the same scan as [YAML mode](/docs/modes/yaml/), which declines a single-quoted value that contains `''` (YAML’s way of writing an apostrophe inside single quotes). That value comes back untouched:
 
 ```example
 locale: en-US
@@ -161,7 +161,7 @@ Intro:
 
 - **Wrong dialect, wrong result.** `commonmark` on an MDX file does not recognise `{…}` expressions, so `{props.x + " -- y"}` is treated as prose and its dash is converted. In `commonmark` the autolink `<https://example.com/a--b>` is skipped, while in MDX it does not parse at all.
 - **The Python, Go, Ruby and PHP runtimes** do not implement `mdx`: they raise `POLYTYPO_INVALID_DIALECT`. See each [runtime page](/docs/runtimes/javascript/).
-- **Locale is yours to supply.** A post in French run with `en-US` gets English quotes. Take the locale from the post's metadata or path.
+- **Locale is yours to supply.** A post in French run with `en-US` gets English quotes. Take the locale from the post’s metadata or path.
 
 ## Related
 

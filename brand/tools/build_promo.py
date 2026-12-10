@@ -34,6 +34,7 @@ import docs_md  # noqa: E402
 from locale_order import sort_key as locale_sort_key, sort_key_by_code
 from doc_search import SEARCH_BUTTON, SEARCH_DIALOG, search_script  # noqa: E402
 import gen_locale_pages  # noqa: E402
+import ui_components as ui  # noqa: E402
 
 EXAMPLES = os.path.join(REPO, "promo", "examples.json")
 SPEC = os.path.join(REPO, "spec")
@@ -238,7 +239,6 @@ SECTION_PAGES = [
         "section": sid,
         "is_section_index": True,
         "jsonld_type": "CollectionPage",
-        "trail": [("Home", ""), ("Docs", "docs/")],
     }
     for sid, label in DOC_SECTIONS
     if any(p["section"] == sid for p in DOC_PAGES)
@@ -417,11 +417,7 @@ PLAYGROUND_SLUGS = ("", "playground")
 DEFAULT_PLAYGROUND_LOCALE = "en-US"
 
 
-def page_href(prefix, slug):
-    """Document-relative href for a page, from a page whose depth prefix is `prefix`. Trailing
-    slash so both python3 -m http.server and GitHub Pages serve the directory index without a
-    redirect; the root page is "./" (or "../" from one level down), never an empty href."""
-    return f"{prefix}{slug}/" if slug else (prefix or "./")
+page_href = ui.page_href
 
 # Which locales the proof grid renders is NOT decided here — it is read from examples.json's
 # `proofLocales` field (single source of truth, written by brand/tools/gen_examples.ts, also
@@ -635,15 +631,7 @@ def reveal(text):
     )
 
 
-def specimen(marked_html, extra_class=""):
-    """A prose before/after example. Deliberately NOT a code panel and deliberately without a
-    line-number gutter: a specimen is set in the page's reading face because that is the only way
-    it can do its job. In a fixed-width face `“ ” „ « »` all take the same advance and lose their
-    shapes, `—` and `–` become near-identical, and U+202F — whose entire point is being narrower
-    than U+00A0 — is invisible. The change marks and revealed invisible characters carry over from
-    the code-panel treatment; the face and the gutter do not."""
-    cls = f"specimen {extra_class}".rstrip()
-    return f'<div class="{cls}">{marked_html}</div>'
+specimen = ui.specimen
 
 
 def _mark_runs(text, changed, tag, kind, render=None):
@@ -952,12 +940,9 @@ def build_panes():
 
 def locale_card(loc):
     before, after = diff_html(loc["hero"]["in"], loc["hero"]["out"])
+    label = f'{H.escape(loc["name"])} \u00b7 {H.escape(loc["locale"])}'
     return (
-        '<div class="card"><div class="lang">'
-        f'{H.escape(loc["name"])} · {H.escape(loc["locale"])}</div>'
-        '<div class="pair">'
-        f'<div><p class="specimen-label">Input</p>{specimen(before, "in")}</div>'
-        f'<div><p class="specimen-label">Output</p>{specimen(after, "out")}</div></div>'
+        f'<div class="card">{ui.specimen_pair(label, before, after)}'
         f'<p class="small"><a href="{{{{prefix}}}}locales/{H.escape(loc["locale"])}/">'
         f'{H.escape(loc["name"])} typography rules</a></p></div>'
     )
@@ -1532,22 +1517,19 @@ def doc_example_block(code):
     header = dict(line.split(": ", 1) for line in head.split("\n") if ": " in line)
     call = H.escape(_js_call(header))
     if "error" in measured:
-        result = (
-            f'<p class="eyebrow">Result</p><p>Throws <code>{H.escape(measured["error"])}</code></p>'
+        pair = ui.specimen_pair(
+            "",
+            reveal(source),
+            None,
+            variant="example",
+            after_raw=(
+                f'<p class="specimen-label">Result</p><p>Throws <code>{H.escape(measured["error"])}</code></p>'
+            ),
         )
-        return (
-            f'<figure class="example"><figcaption class="mono">{call}</figcaption>'
-            f'<div class="example-pair"><div><p class="eyebrow">Input</p>{specimen(reveal(source))}</div>'
-            f"<div>{result}</div></div></figure>"
-        )
-    before, after = diff_html(source, measured["out"])
-    return (
-        f'<figure class="example"><figcaption class="mono">{call}</figcaption>'
-        '<div class="example-pair">'
-        f'<div><p class="eyebrow">Input</p>{specimen(before)}</div>'
-        f'<div><p class="eyebrow">Output</p>{specimen(after)}</div>'
-        "</div></figure>"
-    )
+    else:
+        before, after = diff_html(source, measured["out"])
+        pair = ui.specimen_pair("", before, after, variant="example")
+    return f'<figure class="example"><figcaption class="mono">{call}</figcaption>{pair}</figure>'
 
 
 def doc_code_block(lang, code):
@@ -1568,31 +1550,35 @@ def doc_nav_html(active_slug, prefix):
     """Sidebar for the documentation pages: every section that has at least one page, in
     DOC_SECTIONS order, linking only pages that exist. A section is collapsed unless it holds the
     current page; on the hub every section is open."""
-    groups = [
-        f'<a class="nav-top" href="{page_href(prefix, "docs")}"'
-        f'{" aria-current=\"page\"" if active_slug == "docs" else ""}>Overview</a>'
-    ]
+    entries = []
     for sid, label in DOC_SECTIONS:
         items = [p for p in DOC_PAGES if p["section"] == sid]
         if not items:
             continue
-        links = "".join(
-            f'<li><a href="{page_href(prefix, p["slug"])}"'
-            f'{" aria-current=\"page\"" if p["slug"] == active_slug else ""}>'
-            f"{H.escape(p['title'])}</a></li>"
-            for p in items
-        )
+        links = [
+            ui.Link(p["title"], page_href(prefix, p["slug"]), p["slug"] == active_slug) for p in items
+        ]
         is_open = (
             active_slug in ("docs", f"docs/{sid}") or any(p["slug"] == active_slug for p in items)
         )
-        groups.append(
-            f'<details class="nav-sec"{" open" if is_open else ""}>'
-            f"<summary>{H.escape(label)}</summary><ul>{links}</ul></details>"
-        )
-    return (
-        '<details class="doc-nav"><summary>Documentation</summary>'
-        f'<nav aria-label="Documentation">{"".join(groups)}</nav></details>'
+        entries.append(ui.Group(label, links, open=is_open))
+    return ui.side_nav(
+        "Documentation",
+        "Documentation",
+        ui.Link("Overview", page_href(prefix, "docs"), active_slug == "docs"),
+        entries,
     )
+
+
+def page_trail(page):
+    """Ancestors plus the current page, without the root: the one list `ui.crumbs` and
+    `ui.breadcrumb_jsonld` both read. Locale pages still carry their ancestors in `trail`."""
+    current = (page["title"], page["slug"])
+    if "trail" in page:
+        return [*page["trail"], current]
+    if page.get("is_section_index"):
+        return [("Docs", "docs"), current]
+    return [("Docs", "docs"), (dict(DOC_SECTIONS)[page["section"]], f"docs/{page['section']}"), current]
 
 
 def section_index_body(page, prefix, replacements):
@@ -1602,14 +1588,10 @@ def section_index_body(page, prefix, replacements):
         f' <span class="muted">{H.escape(p["description"])}</span></li>'
         for p in items
     )
-    crumbs = (
-        f'<nav class="crumbs" aria-label="Breadcrumb"><a href="{page_href(prefix, "docs")}">Docs</a>'
-        f" / {H.escape(page['title'])}</nav>"
-    )
     html = (
         f'<div class="doc-layout">{doc_nav_html(page["slug"], prefix)}<article class="doc">'
-        f'{crumbs}<h1>{H.escape(page["title"])}</h1>'
-        f'<p class="doc-lead">{H.escape(page["description"])}</p>{updated_html()}'
+        f'{ui.crumbs(page_trail(page), prefix)}'
+        f'{ui.page_head("article", "", H.escape(page["title"]), H.escape(page["description"]), extra=updated_html())}'
         f'<ul class="page-list">{links}</ul></article></div>'
     )
     for key, val in replacements.items():
@@ -1636,15 +1618,16 @@ def doc_page_body(page, prefix, replacements):
     if idx < len(siblings) - 1:
         nxt = siblings[idx + 1]
         pager.append(pager_link("next", page_href(prefix, nxt["slug"]), nxt["title"]))
-    section_label = dict(DOC_SECTIONS)[page["section"]]
-    crumbs = (
-        f'<nav class="crumbs" aria-label="Breadcrumb"><a href="{page_href(prefix, "docs")}">Docs</a>'
-        f' / <a href="{page_href(prefix, "docs/" + page["section"])}">{H.escape(section_label)}</a></nav>'
+    head = ui.page_head(
+        "article",
+        "",
+        H.escape(page.get("h1", page["title"])),
+        H.escape(page["description"]),
+        extra=updated_html() + runtime_badges_row(page["slug"]),
     )
     html = (
         f'<div class="doc-layout">{doc_nav_html(page["slug"], prefix)}<article class="doc">'
-        f'{crumbs}<h1>{H.escape(page.get("h1", page["title"]))}</h1>'
-        f'<p class="doc-lead">{H.escape(page["description"])}</p>{updated_html()}{runtime_badges_row(page["slug"])}{content}'
+        f'{ui.crumbs(page_trail(page), prefix)}{head}{content}'
         f'<nav class="doc-pager" aria-label="Pager">{"".join(pager)}</nav></article>{toc}</div>'
     )
     for key, val in {**replacements, "{{claimed_spec}}": claimed_spec_version(page["slug"])}.items():
@@ -1653,7 +1636,9 @@ def doc_page_body(page, prefix, replacements):
 
 
 def doc_index_html():
-    """The hub's list of documentation pages, grouped by section; empty when there are none."""
+    """The hub's list of documentation pages, grouped by section; empty when there are none.
+    Opens with its own eyebrow and H2, so the section groups below it are H3 items inside a
+    section rather than the only headings on the page."""
     out = []
     for sid, label in DOC_SECTIONS:
         items = [p for p in DOC_PAGES if p["section"] == sid]
@@ -1665,30 +1650,17 @@ def doc_index_html():
             for p in items
         )
         out.append(
-            f'<h3><a href="{{{{prefix}}}}docs/{sid}/">{H.escape(label)}</a></h3>'
-            f'<ul class="page-list">{links}</ul>'
+            ui.heading(3, f'<a href="{{{{prefix}}}}docs/{sid}/">{H.escape(label)}</a>')
+            + f'<ul class="page-list">{links}</ul>'
         )
-    return f'<div class="docs-index">{"".join(out)}</div>'
+    return (
+        '<p class="eyebrow">Pages</p>' + ui.heading(2, "Every page, by topic")
+        + f'<div class="docs-index">{"".join(out)}</div>'
+    )
 
 
 def doc_breadcrumb_list(page, canonical_url):
-    if "trail" in page:
-        items = [
-            {"@type": "ListItem", "position": i, "name": name, "item": f"{SITE_ORIGIN}/{path}"}
-            for i, (name, path) in enumerate(page["trail"], 1)
-        ]
-        items.append({"@type": "ListItem", "position": len(items) + 1, "name": page["title"], "item": canonical_url})
-        return {"@type": "BreadcrumbList", "itemListElement": items}
-    section_label = dict(DOC_SECTIONS)[page["section"]]
-    return {
-        "@type": "BreadcrumbList",
-        "itemListElement": [
-            {"@type": "ListItem", "position": 1, "name": "Docs", "item": f"{SITE_ORIGIN}/docs/"},
-            {"@type": "ListItem", "position": 2, "name": section_label,
-             "item": f"{SITE_ORIGIN}/docs/{page['section']}/"},
-            {"@type": "ListItem", "position": 3, "name": page["title"], "item": canonical_url},
-        ],
-    }
+    return ui.breadcrumb_jsonld(page_trail(page), SITE_ORIGIN)
 
 
 def playground_examples_html():
@@ -1700,9 +1672,10 @@ def playground_examples_html():
     for e in examples:
         before, after = diff_html(e["input"], e["output"])
         cards.append(
-            '<div class="card"><h3>{loc}</h3><p>In: <code>{i}</code></p><p>Out: <code>{o}</code></p></div>'.format(
-                loc=H.escape(e.get("label", e["locale"])), i=before, o=after
-            )
+            '<div class="card">'
+            + ui.heading(3, H.escape(e.get("label", e["locale"])))
+            + ui.specimen_pair("", before, after)
+            + "</div>"
         )
     return "\n    ".join(cards)
 
@@ -1713,29 +1686,35 @@ def playground_faq():
 
 
 def playground_faq_html():
-    return "\n    ".join(
-        f'<div class="faq-item"><h3>{H.escape(item["q"])}</h3><p>{H.escape(item["a"])}</p></div>'
-        for item in playground_faq()
-    )
+    return ui.faq_items(playground_faq())
 
 
 def playground_faq_jsonld():
-    return {
-        "@type": "FAQPage",
-        "mainEntity": [
-            {
-                "@type": "Question",
-                "name": item["q"],
-                "acceptedAnswer": {"@type": "Answer", "text": item["a"]},
-            }
-            for item in playground_faq()
-        ],
-    }
+    return ui.faq_jsonld(playground_faq())
 
 
 LOCALE_HELPERS = types.SimpleNamespace(
     reveal=reveal, specimen=specimen, diff_html=diff_html, updated=updated_html
 )
+
+
+NOT_FOUND = ("404", "Page not found", None)
+NOT_FOUND_PREFIX = "/"
+NOT_FOUND_DESCRIPTION = "This page does not exist on polytypo.dev."
+
+
+def not_found_body(prefix):
+    return (
+        '<div class="not-found">'
+        '<p class="not-found-code" aria-hidden="true">404</p>'
+        "<h1>Page not found</h1>"
+        '<p class="lead">There is no page at this address. It may have moved, or the link may be mistyped.</p>'
+        + ui.cta_row(
+            ("Go to the home page", page_href(prefix, "")),
+            ("Read the docs", page_href(prefix, "docs")),
+        )
+        + "</div>"
+    )
 
 
 def build():
@@ -1817,12 +1796,15 @@ def build():
         "{{skill_url}}": H.escape(SKILL_URL),
     }
     og_manifest = load_og_manifest()
-    for slug, title, body_file in PAGES:
-        prefix = PAGE_PREFIXES[slug]
+    for slug, title, body_file in [*PAGES, NOT_FOUND]:
+        is_not_found = slug == NOT_FOUND[0]
+        prefix = NOT_FOUND_PREFIX if is_not_found else PAGE_PREFIXES[slug]
         doc_page = DOC_BY_SLUG.get(slug)
         locale_page = LOCALE_BY_SLUG.get(slug)
         section_page = SECTION_BY_SLUG.get(slug)
-        if doc_page:
+        if is_not_found:
+            body = not_found_body(prefix)
+        elif doc_page:
             body = doc_page_body(doc_page, prefix, replacements)
         elif section_page:
             body = section_index_body(section_page, prefix, replacements)
@@ -1842,7 +1824,9 @@ def build():
         body = body.replace("{{prefix}}", prefix)
         body = re.sub(r"\{\{svg:([^}]+)\}\}", lambda m: inline(m.group(1)), body)
 
-        if slug in DOC_BY_SLUG:
+        if is_not_found:
+            page_title = NOT_FOUND[1]
+        elif slug in DOC_BY_SLUG:
             page_title = DOC_BY_SLUG[slug]["seo_title"]
         elif section_page:
             page_title = section_page["seo_title"]
@@ -1852,15 +1836,32 @@ def build():
             page_title = PAGE_TITLES[slug]
         check_title(slug, page_title)
         doc_page = doc_page or locale_page or section_page
-        description = doc_page["description"] if doc_page else PAGE_DESCRIPTIONS[slug].format(n=n, other_rules=OTHER_RULES_WORD)
-        canonical_url = f"{SITE_ORIGIN}/{slug + '/' if slug else ''}"
+        if is_not_found:
+            description = NOT_FOUND_DESCRIPTION
+            canonical_url = f"{SITE_ORIGIN}/"
+            image_url, image_alt = og_image_for("", og_manifest)
+        else:
+            description = doc_page["description"] if doc_page else PAGE_DESCRIPTIONS[slug].format(n=n, other_rules=OTHER_RULES_WORD)
+            canonical_url = f"{SITE_ORIGIN}/{slug + '/' if slug else ''}"
+            image_url, image_alt = og_image_for(slug, og_manifest)
         home_faq_pairs = home_faq(body) if slug == "" else None
-        image_url, image_alt = og_image_for(slug, og_manifest)
+        # The 404 is served at any depth, so it alone carries root-absolute hrefs; it is
+        # noindex and has no canonical, no structured data.
+        robots_or_canonical = (
+            '<meta name="robots" content="noindex">\n'
+            if is_not_found
+            else f'<link rel="canonical" href="{canonical_url}">\n'
+        )
+        structured_data = (
+            ""
+            if is_not_found
+            else f"<script type=\"application/ld+json\">{jsonld(slug, page_title, description, canonical_url, doc_page, home_faq_pairs)}</script>\n"
+        )
         doc = (
             "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n"
             '<meta name="viewport" content="width=device-width,initial-scale=1">\n'
             f'<meta name="description" content="{H.escape(description)}">\n'
-            f'<link rel="canonical" href="{canonical_url}">\n'
+            f"{robots_or_canonical}"
             f'<link rel="icon" href="{prefix}assets/favicon/favicon.svg" type="image/svg+xml">\n'
             f'<link rel="icon" href="{prefix}assets/favicon/favicon.ico" sizes="16x16 32x32 48x48">\n'
             f'<link rel="apple-touch-icon" href="{prefix}assets/favicon/apple-touch-icon-180.png">\n'
@@ -1886,12 +1887,13 @@ def build():
             f'<meta name="twitter:description" content="{H.escape(description)}">\n'
             f'<meta name="twitter:image" content="{image_url}">\n'
             f'<meta name="twitter:image:alt" content="{H.escape(image_alt)}">\n'
-            f"<script type=\"application/ld+json\">{jsonld(slug, page_title, description, canonical_url, doc_page, home_faq_pairs)}</script>\n"
+            f"{structured_data}"
             '<script defer src="https://u.rogulia.fi/script.js" '
             'data-website-id="d119baa4-9e97-428a-9f3f-bf0d29a54a97"></script>\n'
             f'</head>\n<body class="page-{slug.replace("/", "-") or "home"}">\n'
             f"{nav_html(slug.split('/')[0], prefix)}\n"
-            f'<main class="wrap">\n{body}\n{badge_section_html(prefix)}\n</main>\n'
+            f'<main class="wrap{" not-found-main" if is_not_found else ""}">\n{body}\n'
+            f'{"" if is_not_found else badge_section_html(prefix)}\n</main>\n'
             f"{footer_html(data, prefix)}\n"
             f'<script src="{prefix}assets/site.js"></script>\n'
             f'<script src="{prefix}assets/ui.js"></script>\n'
@@ -1918,11 +1920,15 @@ def build():
 
         # badge_section_html() is emitted on every page now, not just "docs", so its wiring
         # script loads unconditionally here too.
-        doc += build_badge_script(prefix)
+        if not is_not_found:
+            doc += build_badge_script(prefix)
 
         doc += "</body>\n</html>\n"
 
-        rel_path = os.path.join(slug, "index.html") if slug else "index.html"
+        if is_not_found:
+            rel_path = "404.html"
+        else:
+            rel_path = os.path.join(slug, "index.html") if slug else "index.html"
         out_path = os.path.join(out_dir, rel_path)
         os.makedirs(os.path.dirname(out_path), exist_ok=True)
         with open(out_path, "w", encoding="utf-8") as f:
@@ -2138,7 +2144,11 @@ _BADGE_THEME_COLORS = {
 
 
 def badge_html(lang, theme):
-    """One self-contained, copy-pasteable attribution badge: plain HTML and inline styles only --
+    """Exempt from the site's UI system on purpose: inline styles, system-ui 13 px, radius 6 and
+    literal hex colours, because the badge is pasted into third-party sites and must render the
+    same with none of this site's CSS, tokens or fonts. Do not "fix" it to use the site tokens.
+
+    One self-contained, copy-pasteable attribution badge: plain HTML and inline styles only --
     no <script>, no external image request, nothing to break if the embedding site's own CSS or
     CSP changes. The mark is the same guillemets-around-an-em-dash brand mark used everywhere else
     on this site (brand/logo/polytypo-mark.svg), inlined and recolored per theme rather than

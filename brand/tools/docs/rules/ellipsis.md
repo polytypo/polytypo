@@ -1,5 +1,5 @@
 ---
-title: ellipsis
+title: Ellipsis
 seo_title: The ellipsis rule turns three dots into U+2026 per locale
 description: The ellipsis rule turns runs of three or more dots into the single character U+2026 and writes the two-dot form after ? and ! in locales that use it.
 section: rules

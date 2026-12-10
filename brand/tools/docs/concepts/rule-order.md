@@ -17,8 +17,8 @@ order: 40
 | 25 | [`ranges`](/docs/rules/ranges/) | on | numeric and date range dash |
 | 30 | [`dashes`](/docs/rules/dashes/) | on | parenthetical dash |
 | 35 | [`hyphen`](/docs/rules/hyphen/) | on | non-breaking hyphen in listed forms |
-| 40 | [`quotes`](/docs/rules/quotes/) | on | straight quotes to the locale's pairs |
-| 45 | [`quote-punctuation`](/docs/rules/quote-punctuation/) | **off** | comma or full stop moved inside a closing quotation mark, where the locale's convention puts it there |
+| 40 | [`quotes`](/docs/rules/quotes/) | on | straight quotes to the locale’s pairs |
+| 45 | [`quote-punctuation`](/docs/rules/quote-punctuation/) | **off** | comma or full stop moved inside a closing quotation mark, where the locale’s convention puts it there |
 | 50 | [`apostrophe`](/docs/rules/apostrophe/) | on | remaining straight apostrophes |
 | 60 | [`symbols`](/docs/rules/symbols/) | on | `(c)`, `(r)`, `(tm)` and the multiplication sign |
 | 70 | [`nbsp`](/docs/rules/nbsp/) | on | no-break and narrow no-break spaces |

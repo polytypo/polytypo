@@ -1,5 +1,5 @@
 ---
-title: ranges
+title: Ranges
 seo_title: The ranges rule turns a hyphen into an en dash between numbers per locale
 description: The ranges rule turns a hyphen between two numbers into the locale's range dash, with the guards that protect dates, phone numbers and decimals.
 section: rules
@@ -53,7 +53,7 @@ Unmatched symbols are declined: `$15-€20` is a currency conversion, not a rang
 
 ### The invisible binding
 
-For tight forms the replacement is a word joiner (`U+2060`), the dash, and another word joiner. The joiners are zero-width, so the bound range looks exactly like an unbound one in any font, and in a diff the line shows a change with no visible difference. The site's examples make them visible; if you inspect output yourself, look at code points rather than glyphs. A range that is already in the target form (`5–10`) is left alone and not bound.
+For tight forms the replacement is a word joiner (`U+2060`), the dash, and another word joiner. The joiners are zero-width, so the bound range looks exactly like an unbound one in any font, and in a diff the line shows a change with no visible difference. The site’s examples make them visible; if you inspect output yourself, look at code points rather than glyphs. A range that is already in the target form (`5–10`) is left alone and not bound.
 
 ## Examples
 

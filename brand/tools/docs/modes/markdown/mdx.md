@@ -6,7 +6,7 @@ section: modes
 order: 44
 ---
 
-`dialect: "mdx"` reads the document as MDX 3: CommonMark plus GFM, without indented code blocks and `<…>` autolinks, with JSX elements and `{…}` expressions. MDX is the author's own content format, so the mode typesets what an author wrote as prose and leaves what the JavaScript runtime reads alone.
+`dialect: "mdx"` reads the document as MDX 3: CommonMark plus GFM, without indented code blocks and `<…>` autolinks, with JSX elements and `{…}` expressions. MDX is the author’s own content format, so the mode typesets what an author wrote as prose and leaves what the JavaScript runtime reads alone.
 
 This page is the reference for the dialect. To run it over a blog, start with the [MDX content guide](/docs/guides/mdx-content/).
 
@@ -44,7 +44,7 @@ HTML names compare case-insensitively and JSX names case-sensitively. `<Code>` i
 
 ## Documents that do not parse
 
-MDX embeds JavaScript, so a malformed JSX tag, an unclosed or broken `{…}` expression or a malformed `export` is a parse error. `transform` then throws `POLYTYPO_MALFORMED_INPUT`. It is the only way input alone can make `transform` throw, and a document that fails here is one the author's own build refuses.
+MDX embeds JavaScript, so a malformed JSX tag, an unclosed or broken `{…}` expression or a malformed `export` is a parse error. `transform` then throws `POLYTYPO_MALFORMED_INPUT`. It is the only way input alone can make `transform` throw, and a document that fails here is one the author’s own build refuses.
 
 ```example
 locale: en-US

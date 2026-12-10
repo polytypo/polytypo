@@ -68,17 +68,17 @@ export default withMDX({ pageExtensions: ["js", "jsx", "md", "mdx", "ts", "tsx"]
 
 | Option            | Value                       | Meaning                                                                          |
 | ----------------- | --------------------------- | -------------------------------------------------------------------------------- |
-| `locale`          | a locale id such as `en-GB` | Which locale's conventions to apply. An unknown locale throws.                   |
+| `locale`          | a locale id such as `en-GB` | Which locale’s conventions to apply. An unknown locale throws.                   |
 | `dialect`         | `"commonmark"` or `"mdx"`   | `mdx` for `.mdx` files, `commonmark` for `.md`.                                  |
 | `rules`           | an object of booleans       | Turns single rules on or off. See the [options reference](/docs/api/options/).   |
 | `narrowNbsp`      | `"narrow"` or `"nbsp"`      | The same option as in `transform`.                                               |
 | `frontmatterKeys` | an array of keys            | YAML frontmatter keys whose values are prose. Needs `remark-frontmatter`.        |
 
-The values are polytypo's own and polytypo validates them: a `PolytypoError` with its code reaches you unchanged. `mode`, `keys` and `protect` do not exist in the plugin, and the values are static, with no function form.
+The values are polytypo’s own and polytypo validates them: a `PolytypoError` with its code reaches you unchanged. `mode`, `keys` and `protect` do not exist in the plugin, and the values are static, with no function form.
 
 ## Put it first
 
-The plugin reads the file's source text, runs `markdown` mode over it, parses the source and the result with the processor's own parser, and copies the differences into the tree. A change is matched to a node by its source position, and the node is only changed if its value is still the one the parser produced.
+The plugin reads the file’s source text, runs `markdown` mode over it, parses the source and the result with the processor’s own parser, and copies the differences into the tree. A change is matched to a node by its source position, and the node is only changed if its value is still the one the parser produced.
 
 So a plugin that rewrites text before this one, smart quotes for example, defeats the match: that text is no longer where the plugin expects it, and the plugin leaves it alone and says so.
 
@@ -95,6 +95,6 @@ Whatever the plugin cannot apply safely is left as it was, and a message is adde
 
 A unit is one paragraph, heading or table cell, except that a blockquote, a list or a footnote definition is one unit together with everything inside it, because quotation marks pair across the paragraphs of a quote. If any part of a unit is left unchanged, the whole unit is.
 
-Four cases stop the build with an error: a file with no source text, a document whose tree changes shape above the level of a paragraph, typeset text that the processor's parser cannot read (usually `dialect` does not match the document), and a `PolytypoError` from polytypo such as `POLYTYPO_UNKNOWN_LOCALE`.
+Four cases stop the build with an error: a file with no source text, a document whose tree changes shape above the level of a paragraph, typeset text that the processor’s parser cannot read (usually `dialect` does not match the document), and a `PolytypoError` from polytypo such as `POLYTYPO_UNKNOWN_LOCALE`.
 
-For a whole directory without a remark pipeline, see [Running polytypo in a build step](/docs/guides/build-step/). The plugin's own README is at [github.com/polytypo/remark-polytypo](https://github.com/polytypo/remark-polytypo).
+For a whole directory without a remark pipeline, see [Running polytypo in a build step](/docs/guides/build-step/). The plugin’s own README is at [github.com/polytypo/remark-polytypo](https://github.com/polytypo/remark-polytypo).

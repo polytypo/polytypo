@@ -34,7 +34,7 @@ paths:
 
 The mode is a hand-written left-to-right scan over the source, specified once and implemented in every runtime. It finds the **value** of each key, decides whether the key is listed, and, if so, selects the part of the value that is prose. It never parses the document into a tree and never writes one back, so there is no re-encoding step that could lose a chomping indicator, a tag or a quoting style.
 
-Why a scan and not each runtime's YAML library: two of the five ecosystems' libraries cannot report where a scalar ends in the source (Go's `yaml.v3` reports only a start position, PHP's `symfony/yaml` reports none), and a parser-backed mode would not be portable. The scan gives the same spans in all five runtimes.
+Why a scan and not each runtime’s YAML library: two of the five ecosystems’ libraries cannot report where a scalar ends in the source (Go’s `yaml.v3` reports only a start position, PHP’s `symfony/yaml` reports none), and a parser-backed mode would not be portable. The scan gives the same spans in all five runtimes.
 
 ## What you must provide
 

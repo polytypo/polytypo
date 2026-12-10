@@ -1,6 +1,7 @@
 /* polytypo design system.
-   One file, tokens first. Every size, space, radius and width on every page comes from a token
-   below; pages carry no inline styles. */
+   One file, tokens first. Sizes, spaces, radii, control heights and colours come from the tokens
+   below; a literal is allowed only where a comment names it as an exception. Pages carry no inline
+   styles. */
 
 :root {
   color-scheme: light dark;
@@ -9,6 +10,9 @@
   --color-ink: #14161a;
   --color-paper: #fbfaf7;
   --color-accent: #d64027;
+  /* The accent as TEXT: 5.2:1 on --surface in light, 5.8:1 in dark. --color-accent itself reaches
+     only 4.0:1 and is for non-text marks (borders, icons, focus rings). */
+  --color-accent-text: #b8341c;
   --color-grey-700: #5a6068;
   --color-grey-500: #8b9098;
   --color-grey-300: #c8cbcf;
@@ -42,13 +46,13 @@
   --font-sans: "Inter Brand", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "JB Mono Brand", ui-monospace, "SF Mono", Menlo, monospace;
 
-  /* Seven steps plus one code size. Nothing readable is set below 13px; body text is 17px.
-     Roles:  xs  mono labels, eyebrows, kbd, captions on a card
-             code  code blocks and "before" samples
+  /* Nine steps. Nothing readable is set below 13px; body text is 17px.
+     Roles:  xs  mono labels, eyebrows, kbd, captions on a card; inline code inside secondary text
+             code  code blocks, inline code at body size and "before" samples
              sm  secondary text: table cells, card notes, nav, buttons
              md  body — every paragraph, list and answer
              lg  lead paragraphs, h3
-             xl  h2 on narrow screens, large numerals
+             xl  band titles (the badge band); not an h2 step
              2xl h2
              3xl h1
              display  home h1 only */
@@ -61,6 +65,7 @@
   --fs-2xl: 34px;
   --fs-3xl: 46px;
   --fs-display: clamp(40px, 7vw, 64px);
+  --fs-error-code: clamp(96px, 26vw, 192px);
 
   --lh-tight: 1.12;
   --lh-snug: 1.3;
@@ -78,6 +83,12 @@
   --space-8: 64px;
   --space-9: 96px;
 
+  /* Home hero only: corrections to the 24px stack step so the visible gap between text boxes reads
+     as a uniform 32 (see .page-head--home). Not part of the scale. */
+  --space-hero-h1: 22px;
+  --space-hero-lead: 17px;
+  --space-hero-body: 18px;
+
   /* ── Layout ──────────────────────────────────────────────────────────────────────────── */
   --container: 1200px;
   --gutter: 24px;
@@ -85,7 +96,10 @@
   --measure-lead: 56ch; /* lead paragraphs */
   --section-y: 80px; /* the one vertical rhythm between sections */
   --nav-h: 64px;
+  /* Two control heights: 44 for everything, 36 for in-panel actions (copy, reset). Under 640px the
+     small step lifts to 44. */
   --control-h: 44px;
+  --control-h-sm: 36px;
 
   /* Radius: five steps, each with one job. Nothing is rounded by a literal; a circle is a
      square element with --radius-pill.
@@ -125,10 +139,11 @@
     --fs-md: 16px;
     --fs-lg: 18px;
     --fs-xl: 22px;
-    --fs-2xl: 28px;
+    --fs-2xl: 24px;
     --fs-3xl: 34px;
     --gutter: 16px;
     --section-y: 56px;
+    --control-h-sm: var(--control-h);
   }
 }
 
@@ -136,6 +151,7 @@
   :root {
     --bg: #0e1013;
     --fg: #edebe6;
+    --color-accent-text: #ee6f57;
     --muted: #9aa0a8;
     --line: rgb(237 235 230 / 16%);
     --surface: #181b20;
@@ -151,6 +167,7 @@
   color-scheme: light;
   --bg: #fbfaf7;
   --fg: #14161a;
+  --color-accent-text: #b8341c;
   --muted: #5a6068;
   --line: rgb(20 22 26 / 14%);
   --surface: #f2f0ea;
@@ -165,6 +182,7 @@
   color-scheme: dark;
   --bg: #0e1013;
   --fg: #edebe6;
+  --color-accent-text: #ee6f57;
   --muted: #9aa0a8;
   --line: rgb(237 235 230 / 16%);
   --surface: #181b20;
@@ -235,7 +253,7 @@ select {
 }
 
 main.wrap {
-  padding-bottom: var(--space-9);
+  padding-bottom: var(--section-y);
 }
 
 /* ── Text ───────────────────────────────────────────────────────────────────────────────── */
@@ -314,7 +332,29 @@ code,
 }
 
 code {
-  font-size: 0.88em;
+  font-size: var(--fs-code);
+}
+
+/* Inline code is --fs-code beside body text, one step down beside secondary text, one up beside
+   larger text. */
+.small code,
+table code,
+footer code,
+.site-desc code,
+.card .in code {
+  font-size: var(--fs-xs);
+}
+
+h3 code,
+h4 code,
+.lead code,
+.doc-lead code {
+  font-size: var(--fs-md);
+}
+
+h1 code,
+h2 code {
+  font-size: var(--fs-lg);
 }
 
 /* Inline code — a name, an entity, a code point, a snippet in prose, a table or a heading — sits
@@ -337,20 +377,37 @@ code {
   line-height: var(--lh-ui);
 }
 
-.eyebrow {
-  margin: 0 0 var(--space-3);
+/* The one label: mono, 13px, tracked, upper case, muted. Every eyebrow, caption, nav group and
+   table head is this; a component adds only layout. */
+.label,
+.eyebrow,
+.card .lang,
+.nav-sec > summary,
+.nav-group > span,
+.doc-nav-head,
+.doc-pager .pg span,
+.footer-grid h2,
+.wb-controls label,
+.wb-label,
+.wb-split,
+.specimen-label,
+.search-results small,
+th,
+table.kv--cards td::before {
   color: var(--muted);
   font-family: var(--font-mono);
   font-size: var(--fs-xs);
-  line-height: var(--lh-ui);
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
+.eyebrow {
+  margin: 0 0 var(--space-3);
+  line-height: var(--lh-ui);
+}
+
 .lead,
-.doc-lead,
-.tagline,
-.lede {
+.doc-lead {
   max-width: var(--measure-lead);
   margin-bottom: var(--space-4);
   color: var(--muted);
@@ -376,19 +433,16 @@ kbd {
    section    → 80 above and below, 1px divider
    eyebrow 12 → heading 16 → intro 32 → content                                           */
 
-.page-head,
-.hero {
+.page-head {
   padding: var(--space-8) 0 var(--space-7);
 }
 
-.page-head h1,
-.hero h1 {
+.page-head h1 {
   max-width: 22ch;
   margin-bottom: var(--space-4);
 }
 
-.page-head > :last-child,
-.hero > :last-child {
+.page-head > :last-child {
   margin-bottom: 0;
 }
 
@@ -397,8 +451,7 @@ section {
   border-top: 1px solid var(--line);
 }
 
-.page-head + section,
-.hero + section {
+.page-head + section {
   border-top: 0;
   padding-top: 0;
 }
@@ -407,7 +460,8 @@ section > :first-child {
   margin-top: 0;
 }
 
-section > :last-child {
+section > :last-child,
+section > :last-child > :last-child {
   margin-bottom: 0;
 }
 
@@ -417,8 +471,7 @@ section > [id$="-panes"]:last-child .pane > :last-child {
   margin-bottom: 0;
 }
 
-section > h2 + p,
-section > .section-intro {
+section > h2 + p {
   margin-bottom: var(--space-6);
 }
 
@@ -429,6 +482,7 @@ section > .section-intro {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: var(--space-2);
   min-height: var(--control-h);
   padding: 0 var(--space-5);
   border: 1px solid var(--fg);
@@ -459,11 +513,15 @@ section > .section-intro {
   opacity: 1;
 }
 
+.btn--sm,
 .pg-copy {
-  min-height: 32px;
+  min-height: var(--control-h-sm);
   padding: 0 var(--space-4);
+  font-family: var(--font-sans);
   font-size: var(--fs-xs);
   font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .cta-row {
@@ -571,8 +629,8 @@ section > .section-intro {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: var(--control-h);
+  height: var(--control-h);
   padding: 0;
   border: 0;
   border-radius: var(--radius-sm);
@@ -589,7 +647,7 @@ section > .section-intro {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  height: 40px;
+  height: var(--control-h);
   padding: 0 var(--space-3);
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
@@ -624,7 +682,7 @@ section > .section-intro {
   }
 
   .site-nav .search-open {
-    width: 40px;
+    width: var(--control-h);
     padding: 0;
     justify-content: center;
     border: 0;
@@ -655,12 +713,12 @@ section > .section-intro {
   }
 
   .site-nav .links a {
-    min-height: 48px;
+    min-height: var(--control-h);
     border: 0;
   }
 
   .site-nav .links a[aria-current="page"] {
-    color: var(--color-accent);
+    color: var(--color-accent-text);
   }
 }
 
@@ -681,11 +739,34 @@ section > .section-intro {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 480px), 1fr));
 }
 
-.card {
+.card,
+.site-card {
   padding: var(--space-5);
+  background: var(--surface);
+}
+
+.card,
+.site-card,
+.doc-pager .pg {
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
-  background: var(--surface);
+}
+
+/* A whole card that is one link. */
+.card--link,
+.site-card,
+.doc-pager .pg {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  color: inherit;
+  text-decoration: none;
+}
+
+.card--link:hover,
+.site-card:hover,
+.doc-pager .pg:hover {
+  border-color: var(--fg);
 }
 
 .card h3 {
@@ -698,11 +779,6 @@ section > .section-intro {
 
 .card .lang {
   margin-bottom: var(--space-3);
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: var(--fs-xs);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
 }
 
 .card .pair {
@@ -720,7 +796,7 @@ section > .section-intro {
   color: var(--muted);
   font-family: var(--font-mono);
   font-size: var(--fs-code);
-  line-height: 1.7;
+  line-height: var(--lh-body);
 }
 
 .card .out {
@@ -792,7 +868,7 @@ section > .section-intro {
 
 .nb {
   border-bottom: 2px solid var(--color-accent);
-  color: var(--color-accent);
+  color: var(--color-accent-text);
 }
 
 .bound {
@@ -815,7 +891,7 @@ pre {
   background: var(--code-bg);
   font-family: var(--font-mono);
   font-size: var(--fs-code);
-  line-height: 1.7;
+  line-height: var(--lh-body);
 }
 
 pre code {
@@ -868,6 +944,11 @@ pre code {
 .scroll {
   margin-bottom: var(--space-5);
   overflow-x: auto;
+}
+
+/* Edge shadows tell a reader that a clipped strip or table scrolls. */
+.scroll,
+.tabs {
   background:
     linear-gradient(to right, var(--bg) var(--space-4), transparent) left / var(--space-6) 100%
       local,
@@ -894,12 +975,7 @@ td {
 }
 
 th {
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: var(--fs-xs);
   font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   white-space: nowrap;
 }
 
@@ -949,7 +1025,7 @@ table.kv th {
   line-height: 28px;
 }
 
-.steps h4 {
+.steps h3 {
   margin-bottom: var(--space-1);
 }
 
@@ -1018,77 +1094,12 @@ textarea {
   resize: vertical;
 }
 
-.demo {
-  margin-bottom: var(--space-6);
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-}
-
-.pg-bar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-4) var(--space-5);
-  padding: var(--space-4) var(--space-5);
-  border-bottom: 1px solid var(--line);
-}
-
-.pg-bar label {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: var(--fs-xs);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.split {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.pane-l,
-.pane-r {
-  padding: var(--space-5);
-}
-
-.pane-r {
-  border-left: 1px solid var(--line);
-}
-
-.who {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 36px;
-  margin-bottom: var(--space-3);
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: var(--fs-xs);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
 .pg-output {
   min-height: 180px;
   padding: var(--space-3);
   border: 1px solid transparent;
   font-size: var(--fs-md);
   line-height: var(--lh-ui);
-}
-
-@media (max-width: 720px) {
-  .split {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .pane-r {
-    border-top: 1px solid var(--line);
-    border-left: 0;
-  }
 }
 
 /* ── Badge band: one component, same on every page ──────────────────────────────────────── */
@@ -1187,12 +1198,7 @@ footer .wrap {
 
 .footer-grid h2 {
   margin: 0 0 var(--space-3);
-  font-family: var(--font-mono);
-  font-size: var(--fs-xs);
   font-weight: 500;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--muted);
 }
 
 .footer-grid ul {
@@ -1323,13 +1329,8 @@ footer .wrap {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 36px;
+  min-height: var(--control-h-sm);
   padding: 0 var(--space-3);
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: var(--fs-xs);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
   cursor: pointer;
   list-style: none;
 }
@@ -1349,11 +1350,6 @@ footer .wrap {
 
 .nav-group {
   margin: var(--space-3) var(--space-3) var(--space-1);
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: var(--fs-xs);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
 }
 
 .doc-toc {
@@ -1365,11 +1361,6 @@ footer .wrap {
 
 .doc-nav-head {
   margin: 0 0 var(--space-3);
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: var(--fs-xs);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
 }
 
 .doc-toc ul {
@@ -1396,6 +1387,10 @@ footer .wrap {
   margin-bottom: var(--space-4);
   color: var(--muted);
   font-size: var(--fs-sm);
+}
+
+.doc {
+  overflow-wrap: break-word;
 }
 
 .doc h1 {
@@ -1463,30 +1458,12 @@ footer .wrap {
 .doc-pager {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: var(--space-4);
+  gap: var(--space-5);
   margin-top: var(--space-7);
 }
 
 .doc-pager .pg {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
   padding: var(--space-4) var(--space-5);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  text-decoration: none;
-}
-
-.doc-pager .pg:hover {
-  border-color: var(--fg);
-}
-
-.doc-pager .pg span {
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: var(--fs-xs);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
 }
 
 .doc-pager .next {
@@ -1494,7 +1471,7 @@ footer .wrap {
 }
 
 /* A section index: title, then one line per page. */
-.doc ul.page-list {
+ul.page-list {
   max-width: none;
   padding: 0;
   list-style: none;
@@ -1624,7 +1601,7 @@ footer .wrap {
 
 .showcase-list {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-5);
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
   max-width: none;
   margin: 0;
@@ -1637,19 +1614,7 @@ footer .wrap {
 }
 
 .site-card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
   height: 100%;
-  padding: var(--space-5);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-  text-decoration: none;
-}
-
-.site-card:hover {
-  border-color: var(--fg);
 }
 
 .site-card .site-name {
@@ -1670,6 +1635,7 @@ footer .wrap {
 
 .sources {
   max-width: none;
+  overflow-wrap: anywhere;
 }
 
 .sources li {
@@ -1688,17 +1654,7 @@ footer .wrap {
 .page-head h1.display {
   max-width: 14ch;
   font-size: var(--fs-display);
-  line-height: 1.05;
-}
-
-.lockup {
-  margin-bottom: var(--space-6);
-}
-
-.lockup svg {
-  width: 220px;
-  max-width: 100%;
-  height: auto;
+  line-height: var(--lh-tight);
 }
 
 .docs-index h3 {
@@ -1724,11 +1680,6 @@ footer .wrap {
 .doc-nav .nav-group > span {
   display: block;
   margin: var(--space-3) var(--space-3) var(--space-1);
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: var(--fs-xs);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
 }
 
 .doc-nav .nav-group ul {
@@ -1739,27 +1690,6 @@ footer .wrap {
 .doc section {
   padding: 0;
   border: 0;
-}
-
-/* The playground adapts to its container, not the viewport. */
-.demo {
-  container-type: inline-size;
-}
-
-@container (max-width: 640px) {
-  .split {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .pane-r {
-    border-top: 1px solid var(--line);
-    border-left: 0;
-  }
-}
-
-.who {
-  flex-wrap: wrap;
-  gap: var(--space-2);
 }
 
 .doc-nav a span {
@@ -1842,15 +1772,6 @@ select {
   color: var(--tok-fn);
 }
 
-/* One copy button everywhere: same size, face and weight on a page and on a code panel. */
-.pg-copy {
-  font-family: var(--font-sans);
-  font-size: var(--fs-xs);
-  font-weight: 500;
-  letter-spacing: 0;
-  text-transform: none;
-}
-
 /* ── Workbench: one component for every "try it" ───────────────────────────────────────────
    Input and Output share the same place and are switched by tabs. Three sizes of the same
    thing: compact (home, locale pages), full (playground), expanded (compact, opened to the
@@ -1875,10 +1796,6 @@ select {
   padding: var(--space-3) var(--space-4);
 }
 
-.wb-go {
-  min-height: 40px;
-}
-
 .wb-controls {
   display: flex;
   min-width: 0;
@@ -1893,11 +1810,6 @@ select {
   gap: var(--space-2);
   min-width: 0;
   max-width: 100%;
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: var(--fs-xs);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
 }
 
 .wb-controls select {
@@ -1905,8 +1817,7 @@ select {
   max-width: 100%;
 }
 
-.wb-meta,
-.wb-badge {
+.wb-meta {
   font-family: var(--font-mono);
   font-size: var(--fs-xs);
   font-weight: 400;
@@ -2045,8 +1956,7 @@ body.wb-locked {
   overflow: hidden;
 }
 
-.wb-meta,
-.wb-badge {
+.wb-meta {
   white-space: nowrap;
 }
 
@@ -2063,23 +1973,11 @@ body.wb-locked {
 /* The state is a label, the single control is at the bottom, next to where the eye ends. */
 .wb-label {
   display: flex;
-  align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  min-height: 48px;
-  padding: 0 var(--space-4);
-  border-bottom: 1px solid var(--line);
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: var(--fs-xs);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.wb-label {
-  align-items: flex-end;
-  min-height: 0;
   padding: var(--space-3) var(--space-4) 0;
+  border-bottom: 1px solid var(--line);
+  align-items: flex-end;
 }
 
 .wb-body {
@@ -2090,8 +1988,8 @@ body.wb-locked {
   position: absolute;
   top: var(--space-3);
   right: var(--space-4);
-  width: 36px;
-  min-height: 36px;
+  width: var(--control-h-sm);
+  min-height: var(--control-h-sm);
   padding: 0;
   justify-content: center;
 }
@@ -2166,24 +2064,9 @@ body.wb-locked {
   align-items: center;
 }
 
-.wb-go {
-  gap: var(--space-2);
-  margin-left: auto;
-}
-
-.pg-copy {
-  gap: var(--space-2);
-}
-
-.pg-copy svg,
-.wb-go svg {
+.btn svg,
+.pg-copy svg {
   flex: none;
-}
-
-@container (max-width: 520px) {
-  .wb-go {
-    width: 100%;
-  }
 }
 
 /* ── Tables: row headers wrap; a long row header reads as a sentence, not a label ───────── */
@@ -2229,7 +2112,7 @@ h3:hover > .anchor,
 
 /* An error is a machine code and an English message: code, not a specimen. */
 .wb-output .error {
-  color: var(--color-accent);
+  color: var(--color-accent-text);
   font-family: var(--font-mono);
   font-size: var(--fs-code);
   line-height: var(--lh-body);
@@ -2338,10 +2221,6 @@ h3:hover > .anchor,
 
 .search-results small {
   display: block;
-  color: var(--muted);
-  font-size: var(--fs-xs);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
 .search-results strong {
@@ -2385,7 +2264,7 @@ h3:hover > .anchor,
 
 /* Room for the copy icon in the corner of the result. */
 .workbench .wb-body .wb-output {
-  padding-right: calc(var(--space-4) + 36px + var(--space-3));
+  padding-right: calc(var(--space-4) + var(--control-h-sm) + var(--space-3));
 }
 
 .pkg-badges {
@@ -2418,15 +2297,15 @@ h3:hover > .anchor,
 }
 
 .page-head--home.page-head > .display {
-  margin-top: 22px;
+  margin-top: var(--space-hero-h1);
 }
 
 .page-head--home.page-head > .lead {
-  margin-top: 17px;
+  margin-top: var(--space-hero-lead);
 }
 
 .page-head--home.page-head > .lead + p {
-  margin-top: 18px;
+  margin-top: var(--space-hero-body);
 }
 
 .page-head--home.page-head > .pkg-badges {
@@ -2443,12 +2322,7 @@ h3:hover > .anchor,
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  min-height: 40px;
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: var(--fs-xs);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  min-height: var(--control-h);
   cursor: pointer;
 }
 
@@ -2512,11 +2386,6 @@ h3:hover > .anchor,
 
 .specimen-label {
   margin: 0 0 var(--space-1);
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: var(--fs-xs);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
 }
 
 .chips a {
@@ -2534,8 +2403,19 @@ h3:hover > .anchor,
 /* ── Narrow screens: touch sizes, the coverage table as cards ────────────────────────────── */
 
 @media (max-width: 640px) {
-  .pg-copy {
+  .site-nav .brand,
+  .footer-grid li a,
+  .crumbs a {
     min-height: var(--control-h);
+  }
+
+  .crumbs a {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .doc-nav a {
+    padding-block: var(--space-3);
   }
 
   .code > pre {
@@ -2578,10 +2458,39 @@ h3:hover > .anchor,
 
   table.kv--cards td::before {
     content: attr(data-label);
-    color: var(--muted);
-    font-family: var(--font-mono);
-    font-size: var(--fs-xs);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
   }
+}
+
+/* ── 404: a bare, centred page so it reads as an error, not as another content page ──────── */
+
+body.page-404 {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+}
+
+.not-found-main {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  padding-block: var(--space-8);
+  text-align: center;
+}
+
+.not-found-code {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-error-code);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.not-found h1 {
+  margin: var(--space-4) 0;
+}
+
+.not-found .cta-row {
+  justify-content: center;
 }

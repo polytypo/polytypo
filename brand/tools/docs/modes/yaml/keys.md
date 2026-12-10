@@ -57,7 +57,7 @@ items:
 
 ## Choosing keys
 
-List only the keys you know hold prose. Listing every key is legal and is the scan's most exposed configuration: it converts a client name such as `"HTPBE?"` in French to `"HTPBE ?"` and puts a narrow no-break space into a string written for a search engine. Only you can tell those values from the prose ones, which is why the option is yours.
+List only the keys you know hold prose. Listing every key is legal and is the scan’s most exposed configuration: it converts a client name such as `"HTPBE?"` in French to `"HTPBE ?"` and puts a narrow no-break space into a string written for a search engine. Only you can tell those values from the prose ones, which is why the option is yours.
 
 ## Related
 

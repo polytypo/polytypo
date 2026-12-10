@@ -48,7 +48,7 @@ The `title` attribute is rewritten, which changes the document. `html` mode leav
 
 ## Markdown skips what the dialect calls code
 
-In `markdown` mode the skipped regions are the dialect's own structural ones, not whatever looks like code to a reader. CommonMark calls an indented block code at four spaces; at two it is an ordinary paragraph, so a JSON sample indented by two spaces comes back with curly quotes: valid JSON in, invalid JSON out, and nothing in the return value says so. MDX has no indented code blocks at all, so there even four spaces is prose, and a brace inside it is a JSX expression: the same sample throws `POLYTYPO_MALFORMED_INPUT`. A fence or a code span is the one marker that means code in both dialects. See [Dialects](/docs/modes/markdown/dialects/).
+In `markdown` mode the skipped regions are the dialect’s own structural ones, not whatever looks like code to a reader. CommonMark calls an indented block code at four spaces; at two it is an ordinary paragraph, so a JSON sample indented by two spaces comes back with curly quotes: valid JSON in, invalid JSON out, and nothing in the return value says so. MDX has no indented code blocks at all, so there even four spaces is prose, and a brace inside it is a JSX expression: the same sample throws `POLYTYPO_MALFORMED_INPUT`. A fence or a code span is the one marker that means code in both dialects. See [Dialects](/docs/modes/markdown/dialects/).
 
 ## Name what YAML prose is
 

@@ -1,5 +1,5 @@
 ---
-title: symbols
+title: Symbols
 seo_title: The symbols rule turns (c), (r) and (tm) into ©, ® and ™
 description: The symbols rule converts (c), (r) and (tm) to the copyright, registered and trademark signs, between-number x to the multiplication sign, and +/- before a digit to a plus-minus sign.
 section: rules
@@ -23,7 +23,7 @@ The rule scans left to right and tries three cases, each keyed on a different fi
 The accepted spellings are listed explicitly: `(c)` and `(C)`, `(r)` and `(R)`, and `(tm)`, `(TM)`, `(Tm)`, `(tM)`. Nothing else matches, so `(s)`, `(a)` and `(x)` are never touched. Three guards apply:
 
 - **Left side, for `(c)` and `(r)` only.** If the character before is a letter or digit, `)` or `]`, or one of ©, ® or ™, nothing happens. This keeps `f(c)` and `arr[i](c)` intact. `(tm)` is exempt: `Acme(tm)` is how the sign is actually typed, so `f(tm)` does become `f™`.
-- **Right side.** If a letter or digit follows directly, nothing happens. `(r)evolution`, `(c)ompiler` and `(s)he` are the "optional first letter" idiom.
+- **Right side.** If a letter or digit follows directly, nothing happens. `(r)evolution`, `(c)ompiler` and `(s)he` are the “optional first letter” idiom.
 - **No nesting.** If the character before is `(`, nothing happens: `((c))` is left as it is.
 
 ### Multiplication sign

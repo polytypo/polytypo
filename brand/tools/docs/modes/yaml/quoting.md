@@ -25,7 +25,7 @@ note: a "plain" value -- with a comment # keep "this"
 
 ### Colon and hash are boundaries
 
-Inside a plain scalar, `:` and `#` are opaque one-character units, and the scalar's range is split at each of them. The reason is a structural one. A rule can insert a space, and a space is the only thing that makes `:` a mapping indicator (when it follows) or `#` a comment (when it precedes). Left unsplit, `k: a:--b` in German would become `k: a: – b`, which no longer parses, and `k: a--#b` would turn the end of the value into a comment.
+Inside a plain scalar, `:` and `#` are opaque one-character units, and the scalar’s range is split at each of them. The reason is a structural one. A rule can insert a space, and a space is the only thing that makes `:` a mapping indicator (when it follows) or `#` a comment (when it precedes). Left unsplit, `k: a:--b` in German would become `k: a: – b`, which no longer parses, and `k: a--#b` would turn the end of the value into a comment.
 
 With the split, the dash sits at the edge of a span, and a replacement there that is longer than what it replaced is discarded. The compact forms that shrink are still applied: `k: a:--b` in `en-US` becomes `k: a:—b` and reparses as the same scalar.
 

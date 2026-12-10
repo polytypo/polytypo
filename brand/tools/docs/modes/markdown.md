@@ -10,7 +10,7 @@ order: 40
 
 Code, link destinations, raw HTML and the frontmatter block are skipped and come back byte for byte. [Skip list](/docs/modes/markdown/skip-list/) names every construct left alone.
 
-It has one required option, [`dialect`](/docs/modes/markdown/dialects/), because "Markdown" is not one language. It has one optional option, [`frontmatterKeys`](/docs/modes/markdown/frontmatter/), which opens named fields of the frontmatter block to the rules.
+It has one required option, [`dialect`](/docs/modes/markdown/dialects/), because “Markdown” is not one language. It has one optional option, [`frontmatterKeys`](/docs/modes/markdown/frontmatter/), which opens named fields of the frontmatter block to the rules.
 
 ## Examples
 

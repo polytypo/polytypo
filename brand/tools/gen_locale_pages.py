@@ -7,7 +7,8 @@ promo/locale-examples.json (engine output for the spec's own conformance fixture
 the registry appears with the next build, and a claim the data does not make is not made.
 
 build_promo.py owns the page shell; this module returns the page body. The rendering helpers that
-live there (reveal, specimen, diff_html) are passed in so the two modules do not import each other.
+live there (reveal, diff_html) are passed in so the two modules do not import each other; shared
+chrome (breadcrumbs, headings, FAQ, specimens, sidebar) comes from ui_components.
 """
 import html as H
 import json
@@ -18,6 +19,7 @@ import unicodedata
 from urllib.parse import urlparse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import ui_components as ui  # noqa: E402
 from locale_order import sorted_codes  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -266,7 +268,15 @@ def _chips(items, long_label):
     return chips
 
 
-def _example_cards(cases, h):
+def _case_label(case_id, code):
+    """'en-gb-apostrophe-contraction' -> 'Apostrophe contraction': the fixture id without the
+    page's locale prefix, read as words."""
+    prefix = code.lower() + "-"
+    words = (case_id[len(prefix):] if case_id.startswith(prefix) else case_id).replace("-", " ")
+    return words[:1].upper() + words[1:]
+
+
+def _example_cards(cases, h, code):
     cards = []
     for c in cases:
         before, after = h.diff_html(c["in"], c["out"])
@@ -277,13 +287,12 @@ def _example_cards(cases, h):
             opts.append(f"narrowNbsp: {json.dumps(c['narrowNbsp'])}")
         extra = f'<p class="small muted">options: {H.escape("; ".join(opts))}</p>' if opts else ""
         cards.append(
-            f'<div class="card"><div class="lang">{H.escape(c["id"])}</div>'
-            f'<div class="pair">{h.specimen(before, "in")}{h.specimen(after, "out")}</div>{extra}</div>'
+            f'<div class="card">{ui.specimen_pair(H.escape(_case_label(c["id"], code)), before, after)}{extra}</div>'
         )
     return f'<div class="card-grid card-grid--two">{"".join(cards)}</div>'
 
 
-def _rule_examples(ex, rule_ids, h):
+def _rule_examples(ex, rule_ids, h, code):
     parts = []
     for rid in rule_ids:
         cases = ex["byRule"].get(rid)
@@ -295,7 +304,7 @@ def _rule_examples(ex, rule_ids, h):
                 "<p>The <code>ranges</code> rule is on by default; "
                 "<code>rules: { ranges: false }</code> switches it off.</p>"
             )
-        parts.append(f"<h3><code>{rid}</code></h3>{note}{_example_cards(cases, h)}")
+        parts.append(f"<h3><code>{rid}</code></h3>{note}{_example_cards(cases, h, code)}")
     return "".join(parts)
 
 
@@ -305,10 +314,7 @@ def _kv(rows):
 
 
 def _h2(anchor, title):
-    return (
-        f'<h2 id="{anchor}">{H.escape(title)} '
-        f'<a class="anchor" href="#{anchor}" aria-label="Link to this section">#</a></h2>'
-    )
+    return ui.heading(2, H.escape(title), anchor)
 
 
 def _flatten(d, prefix=""):
@@ -357,10 +363,10 @@ def _compare_section(code, d, ex, h, prefix):
         + f"<p>{H.escape(code)} and {link} are separate locales. Fields whose values differ:</p>"
         + table
         + "<p>The same input through both:</p>"
-        + f'<div class="card"><div class="lang">input</div><div class="pair pair--solo">{h.specimen(before, "in")}</div></div>'
+        + f'<div class="card"><div class="lang">input</div><div class="pair pair--solo">{ui.specimen(before, "in")}</div></div>'
         + '<div class="card-grid card-grid--two">'
-        + f'<div class="card"><div class="lang">{H.escape(code)}</div><div class="pair pair--solo">{h.specimen(after, "out")}</div></div>'
-        + f'<div class="card"><div class="lang">{H.escape(other)}</div><div class="pair pair--solo">{h.specimen(other_after, "out")}</div></div>'
+        + f'<div class="card"><div class="lang">{H.escape(code)}</div><div class="pair pair--solo">{ui.specimen(after, "out")}</div></div>'
+        + f'<div class="card"><div class="lang">{H.escape(other)}</div><div class="pair pair--solo">{ui.specimen(other_after, "out")}</div></div>'
         + "</div>"
     )
 
@@ -371,8 +377,7 @@ def _modes_section(ex, h, n):
     for m in ex["modes"]:
         before, after = h.diff_html(m["in"], m["out"])
         rows.append(
-            f'<div class="card"><div class="lang">{H.escape(m["mode"])}</div>'
-            f'<div class="pair">{h.specimen(before, "in")}{h.specimen(after, "out")}</div></div>'
+            f'<div class="card">{ui.specimen_pair(H.escape(m["mode"]), before, after)}</div>'
         )
         claims[m["mode"]] = CODE_RUN in m["out"]
     kept = [m for m in ("html", "markdown") if claims.get(m)]
@@ -451,18 +456,14 @@ def _split_name(name):
     return name, None
 
 
-def _nav_row(p, prefix, code, label):
-    current = ' aria-current="page"' if p["code"] == code else ""
-    return (
-        f'<li><a href="{prefix}{p["slug"]}/"{current}><span>{H.escape(label)}</span>'
-        f'<code>{H.escape(p["code"])}</code></a></li>'
-    )
-
-
 def _sidebar(code, prefix, all_pages):
     """Locales in the site-wide order, with every language that has more than one locale grouped
     under its name; the locale named by the language alone (French) is that group's "Base"."""
-    parts = []
+
+    def link(p, label):
+        return ui.Link(label, ui.page_href(prefix, p["slug"]), p["code"] == code, tag=p["code"])
+
+    entries = []
     i = 0
     while i < len(all_pages):
         lang, _variant = _split_name(all_pages[i]["name"])
@@ -471,16 +472,19 @@ def _sidebar(code, prefix, all_pages):
             j += 1
         group = all_pages[i:j]
         if len(group) > 1:
-            rows = "".join(_nav_row(p, prefix, code, _split_name(p["name"])[1] or "Base") for p in group)
-            parts.append(f'<li class="nav-group"><span>{H.escape(lang)}</span><ul>{rows}</ul></li>')
+            entries.append(
+                ui.Group(lang, [link(p, _split_name(p["name"])[1] or "Base") for p in group], collapsible=False)
+            )
         else:
-            parts.extend(_nav_row(p, prefix, code, p["name"]) for p in group)
+            entries.extend(link(p, p["name"]) for p in group)
         i = j
-    return (
-        '<details class="doc-nav"><summary>Locales</summary><nav aria-label="Locales">'
-        f'<a class="nav-top" href="{prefix}locales/">All locales</a><ul class="nav-flat">{"".join(parts)}</ul>'
-        f'<a class="nav-cta" href="{prefix}contribute/"><strong>Are you a developer?</strong> '
-        "<span>Add your locale and contribute to polytypo ⇨</span></a></nav></details>"
+    return ui.side_nav(
+        "Locales",
+        "Locales",
+        ui.Link("All locales", ui.page_href(prefix, "locales")),
+        entries,
+        flat=True,
+        cta=("Are you a developer?", "Add your locale and contribute to polytypo", ui.page_href(prefix, "contribute")),
     )
 
 
@@ -582,9 +586,9 @@ def body(page, prefix, h, all_pages):
             "inline span; a narrow mark next to one is not paired as a quotation.</p>"
             + _kv([("Before the apostrophe", _chips(clit["before"], "before")), ("After the apostrophe", _chips(clit["after"], "after"))])
         )
-    quotes = _h2("quotes", f"Which quotation marks does {n} use?") + pair_rows + elision + _rule_examples(ex, SECTION_RULES["quotes"], h)
+    quotes = _h2("quotes", f"Which quotation marks does {n} use?") + pair_rows + elision + _rule_examples(ex, SECTION_RULES["quotes"], h, code)
 
-    apos = _rule_examples(ex, SECTION_RULES["apostrophes"], h)
+    apos = _rule_examples(ex, SECTION_RULES["apostrophes"], h, code)
     apostrophes = (_h2("apostrophe", f"How are apostrophes set in {n}?") + apos) if apos else ""
 
     dashes = (
@@ -597,7 +601,7 @@ def body(page, prefix, h, all_pages):
         )
         + "<p>The <code>dashes</code> rule reads the parenthetical convention. The <code>ranges</code> rule "
         "reads the range convention and is on by default.</p>"
-        + _rule_examples(ex, SECTION_RULES["dashes"], h)
+        + _rule_examples(ex, SECTION_RULES["dashes"], h, code)
     )
 
     ellipsis = (
@@ -607,7 +611,7 @@ def body(page, prefix, h, all_pages):
             if ell["abbreviatedAfterTerminal"]
             else "<p>An ellipsis keeps its full form after <code>!</code> and <code>?</code>; this locale does not abbreviate it there.</p>"
         )
-        + _rule_examples(ex, SECTION_RULES["ellipsis"], h)
+        + _rule_examples(ex, SECTION_RULES["ellipsis"], h, code)
     )
 
     if hy["prefixes"] or hy["suffixes"] or hy["compounds"]:
@@ -621,7 +625,7 @@ def body(page, prefix, h, all_pages):
                     ("Compounds", _chips(hy["compounds"], "compounds")),
                 ]
             )
-            + _rule_examples(ex, SECTION_RULES["hyphens"], h)
+            + _rule_examples(ex, SECTION_RULES["hyphens"], h, code)
         )
     else:
         hyphens = _h2("hyphens", f"How are hyphens handled in {n}?") + "<p>The hyphen lists are empty for this locale, so the <code>hyphen</code> rule changes nothing.</p>"
@@ -631,10 +635,10 @@ def body(page, prefix, h, all_pages):
     spacing = (
         _h2("spacing", f"Where does {n} use no-break spaces?")
         + _kv(spacing_rows)
-        + _rule_examples(ex, SECTION_RULES["spacing"], h)
+        + _rule_examples(ex, SECTION_RULES["spacing"], h, code)
     )
 
-    sym = _rule_examples(ex, SECTION_RULES["symbols"], h)
+    sym = _rule_examples(ex, SECTION_RULES["symbols"], h, code)
     symbols = (_h2("symbols", f"How are symbols set in {n}?") + sym) if sym else ""
 
     compare = _compare_section(code, d, ex, h, prefix) if ex["compare"] else ""
@@ -648,12 +652,20 @@ def body(page, prefix, h, all_pages):
         p = all_pages[idx + 1]
         pager.append(_pager_link("next", f'{prefix}{p["slug"]}/', p["title"]))
 
-    crumbs = f'<nav class="crumbs" aria-label="Breadcrumb"><a href="{prefix}">Home</a> / <a href="{prefix}locales/">Locales</a> / {H.escape(code)}</nav>'
+    crumbs = ui.crumbs([*page["trail"], (page["title"], page["slug"])], prefix)
+    headline = _headline_name(code, d)
+    h1 = f'{H.escape(headline)} typography rules <span class="muted">&middot; {H.escape(code)}</span>'
+    native = native_name(code)
+    native_line = (
+        f'<p class="muted" lang="{_lang(code)}">{H.escape(native)}</p>'
+        if native not in (headline, d["name"])
+        else ""
+    )
     return (
         f'<div class="doc-layout">{_sidebar(code, prefix, all_pages)}<article class="doc">'
-        f"{crumbs}<h1>{H.escape(_headline_name(code, d))} typography rules <span class=\"muted\">&middot; {H.escape(code)}</span></h1>"
-        f'<p class="muted" lang="{_lang(code)}">{H.escape(native_name(code))}</p>'
-        f'<p class="doc-lead">{_cp(quick_answer(d))}</p>'
+        f"{crumbs}"
+        + ui.page_head("article", "", h1, "", extra=native_line)
+        + f'<p class="doc-lead">{_cp(quick_answer(d))}</p>'
         + h.updated()
         + _try_section(code, d["name"], prefix)
         + _h2("at-a-glance", f"{n} typography at a glance")
