@@ -93,6 +93,7 @@ describe("promo pages — Sites using polytypo", () => {
       ),
     ].map((m) => m[1]);
     expect(hosts).toEqual([
+      "ranta.day",
       "tsstboxes.com",
       "kri.rocks",
       "htpbe.tech",

@@ -1159,6 +1159,7 @@ def _language_icon_svg(name):
 # showcase_list(), so a pasted entry cannot smuggle in a javascript: or http: link. Rendered sorted
 # by title, so file order gives no site a better position.
 SHOWCASE_SITES = [
+    ("ranta.day", "AI Astrologer"),
     ("htpbe.tech", "PDF Tamper Detection Tool"),
     ("iurii.rogulia.fi", "Software Engineer Iurii Rogulia"),
     ("kri.rocks", "Online Booking and Website for Beauty Professionals"),
