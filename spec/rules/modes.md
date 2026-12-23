@@ -2051,9 +2051,11 @@ means the claim holds in those modes only.
   changes: the block is either skipped whole, as before, or decomposed by §3.8's scan, whose
   own claims §3.8 already states.
 - **`dashes` §4 "URLs, code spans, fenced code, HTML attributes"** — **[P: html, markdown]**.
-  In `text` mode a URL is ordinary text. The rule is nevertheless safe there, but by its own
-  guards (P1 declines the tight hyphens in `a-b`, the cluster guard declines `2026-08-15`), not
-  because anything skipped it. The distinction matters to a reader deciding whether to run
+  In `text` mode a URL is ordinary text. Some shapes survive by the rule's own guards (P1
+  declines the tight hyphen in `a-b`, the cluster guard declines `2026-08-15`), not because
+  anything skipped them, and others do not: a double hyphen is converted, so `en-GB` turns
+  `http://x.com/a--b` into `http://x.com/a – b`. A caller who needs such a URL intact passes its
+  range in `protect` (§3.9). The distinction matters to a reader deciding whether to run
   `text` mode over a document containing URLs. **`yaml` sits with `text` here, not with the
   other two**: a URL written inside a listed key's scalar is ordinary text and nothing skips it.
   A URL that is the whole value of a `url:` key is a different matter and is skipped, but by
