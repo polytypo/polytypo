@@ -1,5 +1,5 @@
 {
-  "spec": "1.33.0",
+  "spec": "1.33.1",
   "locale": "bg",
   "cases": [
     {
@@ -267,6 +267,14 @@
       "in": "Value 5 % here",
       "out": "Value 5% here",
       "note": "spec 1.22.0, nbsp.md §3.7: a typed U+00A0 before a closedUnits entry is deleted as well as a U+0020."
+    },
+    {
+      "id": "bg-ranges-plus-minus-spaced-range-dash",
+      "rule": "ranges",
+      "mode": "text",
+      "in": "+/- 5-10",
+      "out": "± 5-10",
+      "note": "1.33.1, ranges.md §3.2 G2 and dashes.md §3.2 step 8: `dash.range` is spaced, so T1 guards this range and reads U+00B1 as the hyphen of `+/-`. 1.33.0 converted it on a second call."
     }
   ]
 }

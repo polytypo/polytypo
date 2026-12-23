@@ -1,7 +1,7 @@
 # Changelog
 
-Versions here are **spec versions**, and every runtime publishes the same number: `polytypo@1.33.0`
-on npm, PyPI, pkg.go.dev, RubyGems and Packagist all implement spec 1.33.0 and produce byte-identical
+Versions here are **spec versions**, and every runtime publishes the same number: `polytypo@1.33.1`
+on npm, PyPI, pkg.go.dev, RubyGems and Packagist all implement spec 1.33.1 and produce byte-identical
 output. Only released versions are listed.
 
 Read an entry as "what changes in text I already run through polytypo". Each one is a behaviour
@@ -11,6 +11,12 @@ not want, and the fixtures pin both sides.
 **Two characters below are not in the output.** ⍽ marks `U+00A0` NO-BREAK SPACE and · marks `U+202F`
 NARROW NO-BREAK SPACE — both are otherwise indistinguishable from an ordinary space here, and a
 changelog whose entries are about invisible characters has to show them somehow.
+
+## 1.33.1 — 23 December 2026
+
+A second run no longer changes text holding `x` or `+/-` next to numbers.
+
+- Text is now stable on a second run where the multiplication sign or plus-minus sign is written next to a dash. On 1.33.0 (`en-GB`, default rules) `1x2-5` came back as `1×2-5`, and running that again turned the hyphen into a range dash; `+/-5 - 10` and `+/-5--word` also changed again on the second run. The first result is now final. Cost: the same is true of signs you typed yourself, so `2×3-4`, `±5-10` and `±5--word` keep their hyphens. With spaces, as in `2 x 3-4`, ranges convert as before; `± 5-10` still converts except where the range dash is spaced (`bg`, `hr`, `sk`), which leave it as typed.
 
 ## 1.33.0 — 26 November 2026
 

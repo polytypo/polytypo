@@ -1,5 +1,5 @@
 {
-  "spec": "1.33.0",
+  "spec": "1.33.1",
   "locale": "en-US",
   "cases": [
     {
@@ -5492,6 +5492,22 @@
       "in": "'\"a\"'\"a\"'\"a\"'\"a\"'\"a\"'\"a\"'\"a\"'\"a\"'\"a\"'\"a\"'\"a\"'\"a\"'\"a\"'\"a\"'\"a\"'\"a\"'\"a\"'\"a\"",
       "out": "'\"a\"'\"a\"'\"a\"'\"a\"'\"a\"'\"a\"'\"a\"'\"a\"'\"a\"'\"a\"'\"a\"'\"a\"'\"a\"'\"a\"'\"a\"'\"a\"'\"a\"'\"a\"",
       "note": "quotes.md §3.5: the certification gate needs 9 rounds on this input and accepts the empty pair set, so the text is unchanged, one more than the cap allows; the empty set is accepted without a ninth round."
+    },
+    {
+      "id": "en-us-dashes-plus-minus-cluster",
+      "rule": "dashes",
+      "mode": "text",
+      "in": "±5--word",
+      "out": "±5--word",
+      "note": "1.33.1, dashes.md §3.2 step 7: a tight parenthetical form never reaches T1, so only the cluster count declines this."
+    },
+    {
+      "id": "en-us-dashes-plus-minus-transition-control",
+      "rule": "dashes",
+      "mode": "text",
+      "in": "+/- 5--word",
+      "out": "± 5—word",
+      "note": "1.33.1, dashes.md §3.2 step 7: control. The space ends the cluster before the sign, and T1 does not apply to a tight form."
     }
   ]
 }

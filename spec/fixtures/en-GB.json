@@ -1,5 +1,5 @@
 {
-  "spec": "1.33.0",
+  "spec": "1.33.1",
   "locale": "en-GB",
   "cases": [
     {
@@ -1969,6 +1969,102 @@
       "in": "'he' '\"'",
       "out": "‘he’ '\"'",
       "note": "quotes.md §3.2 quoted-lone-mark veto (issue #113): the veto is locale-blind, so en-GB leaves the mention as typed rather than curling the outer marks around a straight one."
+    },
+    {
+      "id": "en-gb-ranges-multiplication-chain-before",
+      "rule": "ranges",
+      "mode": "text",
+      "in": "1x2--22a--2 word x",
+      "out": "1×2--22a – 2 word x",
+      "note": "1.33.1, ranges.md §3.2 G1: `symbols` turns the `x` before `2--22` into U+00D7 later in the pass; 1.33.0 then converted that token on a second call."
+    },
+    {
+      "id": "en-gb-ranges-multiplication-before",
+      "rule": "ranges",
+      "mode": "text",
+      "in": "1x2-5",
+      "out": "1×2-5",
+      "note": "1.33.1, ranges.md §3.2 G1: declined while the letter is still `x`, so it must stay declined once it is U+00D7."
+    },
+    {
+      "id": "en-gb-ranges-multiplication-sign-authored",
+      "rule": "ranges",
+      "mode": "text",
+      "in": "1×2-5",
+      "out": "1×2-5",
+      "note": "1.33.1, ranges.md §3.2 G1: U+00D7 behind a digit is read as the letter it may have replaced. This is the second pass of the case above."
+    },
+    {
+      "id": "en-gb-ranges-multiplication-spaced-control",
+      "rule": "ranges",
+      "mode": "text",
+      "in": "1 x 2-5",
+      "out": "1 × 2⁠–⁠5",
+      "note": "1.33.1, ranges.md §3.2 G1: control: in a spaced chain `before` is a space, so the range converts."
+    },
+    {
+      "id": "en-gb-ranges-plus-minus-tight",
+      "rule": "ranges",
+      "mode": "text",
+      "in": "+/-5-10",
+      "out": "±5-10",
+      "note": "1.33.1, ranges.md §3.2 G2: the hyphen of `+/-` is a dash in front of the range; `symbols` consumes it later in the pass."
+    },
+    {
+      "id": "en-gb-ranges-plus-minus-authored",
+      "rule": "ranges",
+      "mode": "text",
+      "in": "±5-10",
+      "out": "±5-10",
+      "note": "1.33.1, ranges.md §3.2 G2: U+00B1 is read as the dash it may have replaced."
+    },
+    {
+      "id": "en-gb-ranges-plus-minus-spaced",
+      "rule": "ranges",
+      "mode": "text",
+      "in": "+/-5 - 10",
+      "out": "±5 - 10",
+      "note": "1.33.1, ranges.md §3.2 G2, spaced token: the cluster guard cannot see this one."
+    },
+    {
+      "id": "en-gb-ranges-plus-minus-closed-symbol",
+      "rule": "ranges",
+      "mode": "text",
+      "in": "+/-5%-10%",
+      "out": "±5%-10%",
+      "note": "1.33.1, ranges.md §3.2 G2 through the closed-up-symbol walk."
+    },
+    {
+      "id": "en-gb-ranges-plus-minus-control",
+      "rule": "ranges",
+      "mode": "text",
+      "in": "+/- 5-10",
+      "out": "± 5⁠–⁠10",
+      "note": "1.33.1, ranges.md §3.2 G2: control. A space stands between the sign and the number, so `before` is that space."
+    },
+    {
+      "id": "en-gb-dashes-plus-minus-cluster",
+      "rule": "dashes",
+      "mode": "text",
+      "in": "+/-5--word",
+      "out": "±5--word",
+      "note": "1.33.1, dashes.md §3.2 step 7: U+00B1 left of a cluster counts as a dash run. 1.33.0 spaced the dash on a second call."
+    },
+    {
+      "id": "en-gb-dashes-plus-minus-transition",
+      "rule": "dashes",
+      "mode": "text",
+      "in": "+/- 5--word",
+      "out": "± 5--word",
+      "note": "1.33.1, dashes.md §3.2 step 8 (T1), left side: U+00B1 counts as the dash it may have replaced."
+    },
+    {
+      "id": "en-gb-ranges-multiplication-raw-neighbour",
+      "rule": "ranges",
+      "mode": "text",
+      "in": "1⁠×2-5",
+      "out": "1⁠×2⁠–⁠5",
+      "note": "1.33.1, ranges.md §3.2 G1: the read left of U+00D7 is raw, so a U+2060 there is not a digit and the range converts."
     }
   ]
 }

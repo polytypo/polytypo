@@ -190,8 +190,10 @@ replaces a U+002D **in place**, inside a word, so any position where its output 
 already held a `DASH` and already failed G2. `quotes` (R₅) and `apostrophe` (R₆) replace code
 points one for one with quote glyphs, and `quotes`' one deletion removes an `INLINE-SPACE` run
 whose two sides are a quote glyph and a `DELETE-LANDING` member — neither is a digit or a
-`CLOSED-SYMBOL`, so no range member's `before`/`after` moves. `symbols` (R₇) emits only U+00A9,
-U+00AE and U+2122 and deletes only a `(`…`)` span. `nbsp` (R₈) converts a space it found and
+`CLOSED-SYMBOL`, so no range member's `before`/`after` moves. `symbols` (R₇) can change
+`before` in two ways, the `x` it turns into U+00D7 (G1) and the `+/-` it turns into U+00B1 (G2);
+`ranges.md` §3.2 reads each sign as what it replaced (spec 1.33.1). Its `(`…`)` replacements
+touch nothing G1–G3 read. `nbsp` (R₈) converts a space it found and
 never inserts one where a guard reads (`nbsp.md` §3.3), and U+00A0/U+202F satisfy none of G1, G2
 or G3. N5's insertion and deletion (`nbsp.md` §3.7, 1.22.0) are the one place R₈ adds or removes
 an `INLINE-SPACE` beside a `DIGIT` and a unit that may be a `CLOSED-SYMBOL`; guard G-R of that
@@ -223,14 +225,17 @@ Under `dash.parenthetical = "em-paired"` (spec 1.18.0) the verdict is no longer 
 §3.4a, §5.2a). A later rule violates `I₃` there only by changing the count of counted strokes
 or moving a segment boundary. `nbsp` changes U+0020 into a `NOBREAK-SPACE`, which dashes.md §3.4a
 treats as closing a segment exactly as U+0020 does; `symbols` consumes the hyphen of `+/-`, which
-§3.4a already excludes; `hyphen` emits only an `INERT-DASH`.
+§3.4a already excludes; `hyphen` emits only an `INERT-DASH`. Under every style, `"em-paired"`
+included, that consumed hyphen is still counted by the shared guards: `dashes.md` §3.2 steps 7 and 8
+read U+00B1 in its place (spec 1.33.1).
 
 **Who can violate it.** Nobody, since spec 0.1.0 — and it is worth recording that this line
 previously read _"`nbsp`, which inserts and converts space-like code points"_, which was true
 and was the source of two defects. `dashes` now treats both U+00A0 and U+202F as making an
 adjacent token inert (`dashes.md` §3.2 step 3), so `E(nbsp) = { U+00A0, U+202F }` is wholly
-inert for it and **CO-S** discharges the pair structurally. `apostrophe` and `symbols`
-replace code points one-for-one with characters in none of `dashes`' classes; `hyphen` emits
+inert for it and **CO-S** discharges the pair structurally. `apostrophe` and `symbols`' U+00D7
+replace code points one-for-one with characters in none of `dashes`' classes (the U+00B1 case is
+above); `hyphen` emits
 U+2011, which `dashes` treats identically to U+002D everywhere it matters. `quotes` (0.3.0)
 replaces code points one-for-one with quote glyphs (also outside every `dashes` class) and, when
 `innerSpace = "none"`, deletes a maximal `INLINE-SPACE` run whose two sides are a quote glyph and
@@ -481,6 +486,7 @@ The idempotency property test must include, in every runtime:
    | **wide** | the consumed **and** emitted sets below | 0–5 |
    | **deep** | a core of at least `1`, `-`, U+0020, `.`, U+2060 | 0–8 |
    | **quotes** (spec 0.3.0) | `{ U+0022, U+0027, U+002D, U+0020, a }` ∪ every distinct quote glyph in `spec/locales/registry.json`'s locales | 0–6, per locale |
+   | **signs** (spec 1.33.1) | `{ 1, x, U+002D, U+0020, %, a }` ∪ `+/-` as **one symbol** | 0–7, per locale |
    | **units** (spec 1.22.0, **mandatory**) | `{ 1, U+0020, U+00A0, x, х (U+0445), U+002D, U+2013, U+2014, U+2060, % }` ∪ one `nbsp.spacedUnits` entry ∪ one `nbsp.closedUnits` entry of that locale, each entry **one symbol** | 0–6, per locale |
 
    **Why the quotes tier exists, separately from wide/deep.** `quotes` (0.3.0)'s worst witness —
@@ -490,6 +496,10 @@ The idempotency property test must include, in every runtime:
    first time — every glyph the rule can produce is also now something it reads — so a tier keyed
    to that single, self-consistent alphabet is the natural unit rather than folding it into wide
    or deep, which are keyed to different rules' emission alphabets.
+
+   **Why the signs tier exists.** `symbols` removes a letter or a hyphen that `ranges` and
+   `dashes` have already judged. The units tier holds `x` and the hyphen (`1x1-1`), but no tier
+   held `+/-`, and `1x1%-1%` is seven symbols long, one past its bound.
 
    **Why the units tier exists, and what it must contain.** N5 inserts and deletes (`nbsp.md`
    §3.7, spec 1.22.0), and the neighbourhood where it does so is the one place `nbsp` is read by

@@ -2,7 +2,7 @@
 
 **Order:** 25. **Default:** on (off through spec 1.32.0). **Modes:** text, html, markdown, yaml.
 **Spec version:** 0.5.0 (new rule; split out of `dashes`); §3.2a (closed-up symbols) new in 1.3.0;
-on by default in 1.33.0.
+on by default in 1.33.0; G1 and G2 read `symbols`' output in 1.33.1.
 
 ---
 
@@ -125,9 +125,21 @@ where it said `L`/`R`:
 All five guards must pass:
 
 - **G1 — no letter adjacency.** `before` is not in `LETTER`. (`MP3-4`, `H2-2` rejected. `COVID-19`
-  is already rejected earlier, because `cp[L]` is `D`, a letter, not a digit.)
+  is already rejected earlier, because `cp[L]` is `D`, a letter, not a digit.) Since 1.33.1 a
+  `before` of U+00D7 is rejected too when the code point at the index immediately left of that U+00D7
+  is a `DIGIT`. That one read is raw, not an effective neighbour (the exception to dashes.md §3.2b):
+  `symbols` never matches a digit and an `x` with a U+2060 between them, so `1⁠×2-5` converts.
+  The sign is what `symbols` (order 60) writes for the `x` of `1x2-5`, a `LETTER` on the first
+  pass; without this `1×2-5` converted on the second. The cost: a hand-typed `2×3-4` is left
+  alone. A spaced `2 x 3-4` is
+  not affected, since its `before` is the space.
 - **G2 — no chain.** `before` is not in `DASH` and not in `INERT-DASH`; `after` is not in `DASH`
   and not in `INERT-DASH`. This protects `2026-08-15`, `978-3-16-148410-0` and `212-555-1234`.
+  Since 1.33.1 `before` is not U+00B1 either: `symbols` (order 60) writes it in place of `+/-`,
+  whose hyphen is the dash this guard saw on the first pass, so `±5-10`, `±5 - 10` and
+  `±5%-10%` are left alone. In `± 5-10` `before` is the space, so this guard passes; where
+  `dash.range` is spaced (`bg`, `hr`, `sk`) and the token is tight, T1 (dashes.md §3.2 step 8)
+  still declines it, as it must: `+/- 5-10` drifted there through 1.33.0.
   **This guard reads the input as it stood before this rule (or `dashes`) made any edit in this
   pipeline pass** — see §4's note on why `ranges` runs before `dashes`: evaluating G2 against an
   adjacency `dashes` just created (by removing a space next to this token) rather than against

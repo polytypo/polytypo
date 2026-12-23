@@ -2,6 +2,17 @@
   "_comment": "Single source for CHANGELOG.md (brand/tools/gen_readmes.py) and the site's /changelog page (brand/tools/build_promo.py). Released versions only. Example strings are real engine output captured from the published packages of each version, never typed by hand; an entry whose release changes no output carries examples: [].",
   "releases": [
     {
+      "version": "1.33.1",
+      "date": "2026-12-23",
+      "headline": "A second run no longer changes text holding `x` or `+/-` next to numbers.",
+      "items": [
+        {
+          "text": "Text is now stable on a second run where the multiplication sign or plus-minus sign is written next to a dash. On 1.33.0 (`en-GB`, default rules) `1x2-5` came back as `1×2-5`, and running that again turned the hyphen into a range dash; `+/-5 - 10` and `+/-5--word` also changed again on the second run. The first result is now final. Cost: the same is true of signs you typed yourself, so `2×3-4`, `±5-10` and `±5--word` keep their hyphens. With spaces, as in `2 x 3-4`, ranges convert as before; `± 5-10` still converts except where the range dash is spaced (`bg`, `hr`, `sk`), which leave it as typed."
+        }
+      ],
+      "examples": []
+    },
+    {
       "version": "1.33.0",
       "date": "2026-11-26",
       "headline": "Quotations open after ¿ and ¡, a quoted lone quotation mark stops breaking its neighbours, ranges converts by default, and the quote gate is bounded.",

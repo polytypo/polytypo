@@ -25,7 +25,7 @@
 
 ---
 
-Spec version: **1.33.0** · locales: **35** · rules: **10**.
+Spec version: **1.33.1** · locales: **35** · rules: **10**.
 
 ## Implementations
 

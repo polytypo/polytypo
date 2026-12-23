@@ -2,7 +2,8 @@
 
 **Order:** 60. **Default:** on. **Modes:** text, html, markdown, yaml.
 **Spec version:** 1.5.0 (0.1.0 for everything except §5's `I₆` discharge against `apostrophe`'s
-`CLOSEDELIM` (1.5.0) — which adds no step and changes nothing this rule computes).
+`CLOSEDELIM` (1.5.0) — which adds no step and changes nothing this rule computes; and §5's account of `ranges` and
+`dashes` (1.33.1), whose guards moved while this rule's output did not).
 
 ---
 
@@ -328,9 +329,10 @@ Per [pipeline-idempotency.md](pipeline-idempotency.md) §5. This rule is **R₇*
 runs against `spaces`, `ellipsis`, `dashes`, `hyphen`, `quotes` and `apostrophe`.
 
 **What this rule emits.** U+00A9, U+00AE or U+2122 replacing a three- or four-code-point span
-beginning with U+0028; and U+00D7 replacing one `MUL-LETTER`, carrying the adjacent space code
-points across unchanged (§3.3 step 8). It never emits a space, a dot, a dash, a quotation mark
-or a letter.
+beginning with U+0028; U+00D7 replacing one `MUL-LETTER`, carrying the adjacent space code
+points across unchanged (§3.3 step 8); and U+00B1 replacing `+/-`. It never emits a space, a dot,
+a dash, a quotation mark or a letter. It does remove two things earlier rules read: a `LETTER`
+and, with `+/-`, a U+002D.
 
 **Against `I₁` (`spaces`).** Discharged. No U+0020 is emitted. The trademark replacement
 _shortens_ a span, which could in principle bring two code points together — but both
@@ -344,10 +346,19 @@ something `spaces` would delete.
 separate two dot runs, because a `DOTLIKE` run adjacent to `(` on one side and `)` on the other
 is not brought into contact — the sign replaces them.
 
-**Against `I₃` (`dashes`).** Discharged: no dash is emitted and no spacing changes. A dash
-token adjacent to a replaced span sees its `cp[L]`/`cp[R]` change from `(`/`)` to a sign; both
-are ordinary content to `dashes` and neither is in `DASH`, `INERT-DASH`, `DIGIT` or a space
-class, so no verdict moves.
+**Against `I₂ₐ` (`ranges`) and `I₃` (`dashes`).** No dash is emitted and no spacing changes, and
+a sign standing for `(c)`, `(r)` or `(tm)` is ordinary content where a bracket was. The other two
+replacements remove something those rules read, and through spec 1.33.0 neither was discharged:
+
+- `x` → U+00D7 removes a `LETTER` that `ranges` G1 rejected (`1x2-5`). G1 reads U+00D7 behind a
+  `DIGIT` as that letter (`ranges.md` §3.2).
+- `+/-` → U+00B1 removes a U+002D that `ranges` G2, the cluster guard and T1 counted (`+/-5 - 10`,
+  `+/-5--word`, `+/- 5--word`). T1 guards `ranges` too, where `dash.range` is spaced
+  (`+/- 5-10` in `bg`). All three read U+00B1 as that hyphen (`ranges.md` §3.2,
+  `dashes.md` §3.2 steps 7-8).
+
+In both, the earlier rule gives the converted text the verdict it gave the typed one. If this rule
+ever emits another sign or removes another code point, this paragraph must be re-derived.
 
 **Against `I₄` (`hyphen`).** Discharged: the replaced span is bounded by non-`ALNUM` code
 points and the emitted signs are not in `WORDISH`, so no listed hyphen form's word boundary

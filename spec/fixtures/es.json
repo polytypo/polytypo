@@ -1,5 +1,5 @@
 {
-  "spec": "1.33.0",
+  "spec": "1.33.1",
   "locale": "es",
   "cases": [
     {
@@ -528,6 +528,14 @@
       "in": "¿«Sí»?",
       "out": "¿«Sí»?",
       "note": "quotes.md §3.1: U+00BF and U+00A1 are OPENISH, so a mark directly after one can open a quotation (issue #112). La salida ya tipografiada es un punto fijo."
+    },
+    {
+      "id": "es-dashes-plus-minus-paired",
+      "rule": "dashes",
+      "mode": "text",
+      "in": "a —+/-5—b",
+      "out": "a —±5—b",
+      "note": "1.33.1, dashes.md §3.2 step 7 under em-paired: U+00B1 counts as a dash run. 1.33.0 spaced the second stroke on a second call."
     }
   ]
 }

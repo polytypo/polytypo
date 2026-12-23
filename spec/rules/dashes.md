@@ -2,7 +2,8 @@
 
 **Order:** 30. **Default:** on. **Modes:** text, html, markdown, yaml.
 **Spec version:** 0.6.0 (0.2.0 for everything except the 0.5.0/0.6.0 changes noted inline and in
-§8 History), amended in **1.3.0**: §1 and §3.4's statement of what belongs to `ranges`, §3.2a's
+§8 History), amended in **1.33.1**: §3.2 steps 7 and 8 read U+00B1 as the hyphen `symbols` consumed, and in
+**1.3.0**: §1 and §3.4's statement of what belongs to `ranges`, §3.2a's
 re-entry condition, and §3.2 steps 7 and 8, all for [ranges.md](ranges.md) §3.2a's closed-up
 symbols, and again in **1.18.0**: the value `"em-paired"` and its own algorithm, §3.4a; `el` adopts it in **1.19.0** (§6).
 
@@ -205,6 +206,11 @@ U+2011 they meant it.
    `before`/`after`, which may be a dash belonging to a _different_ token, and normalising
    that other token to a spaced form replaces the dash with a space and flips the range
    verdict on the next run.
+   **U+00B1 left of a cluster (spec 1.33.1).** If the code point immediately left of `C` is
+   U+00B1, count one maximal run more. `symbols` (order 60) writes that sign in place of `+/-`,
+   whose U+002D was the first run of the cluster on the first pass; without the count
+   `+/-5--word` came out as `±5--word` and the next pass converted the `--`. A U+00B1 typed by
+   the author is read the same way, so `±5--word` is left alone.
    `2026-08-15`, `978-3-16-148410-0`, `212-555-1234`, `a—0–0` and `1914-1918—annexation` are
    all single clusters with more than one dash run, and are all inert in their entirety.
    **`CLOSED-SYMBOL` is deliberately not in this alphabet (spec 1.3.0).** Widening a range
@@ -232,7 +238,10 @@ U+2011 they meant it.
    - **left:** if `cp[L]` is in `DIGIT`, let `D` be the maximal `DIGIT` run ending at `L` and
      starting at index `d`. Reading **effective neighbours** (§3.2b) outward from `d`: if the
      first is in `DASH` ∪ `INERT-DASH`, **or** the first is in `SPACE` ∪ `NOBREAK-SPACE` and the
-     second is in `DASH` ∪ `INERT-DASH`, emit nothing for this token.
+     second is in `DASH` ∪ `INERT-DASH`, emit nothing for this token. Since 1.33.1, on this side
+     only, U+00B1 counts as a member of that set: the hyphen of `+/- 5--word` sat there before
+     `symbols` (order 60) replaced `+/-` with the sign. The right side needs no such reading,
+     because `+/-` begins with U+002B, which was never a dash.
    - **right:** if `cp[R]` is in `DIGIT`, let `D` be the maximal `DIGIT` run starting at `R`
      and ending at index `d`. Reading **effective neighbours** (§3.2b) outward from `d` — the
      same reading the left branch uses, and the one §3.2b already requires of "the two-code-point
@@ -768,6 +777,9 @@ not apply and the argument is rebuilt on the three facts a segment verdict reads
   `DASH`; `symbols` rewrites `+/-` into `±`, which is why that hyphen is *not a stroke* above;
   `nbsp` changes only U+0020 into `NOBREAK-SPACE`, which can make a stroke ineligible but moves
   no segment boundary, because a terminal closes a segment before either.
+  Through spec 1.33.0 the `+/-` case was not closed: that hyphen, though no stroke, made a
+  neighbouring stroke ineligible through the cluster guard (`a —+/-5—b`). Steps 7 and 8 read
+  U+00B1 in its place under every style, `"em-paired"` included (spec 1.33.1).
 
 The one direction that would break idempotency is "declined → converted" on the second pass. It
 needs a counted stroke to disappear or a segment boundary to move; neither can happen.
@@ -830,8 +842,10 @@ create a dash token, alter a spacing verdict, or revive a declined one. This is 
 in [pipeline-idempotency.md](pipeline-idempotency.md) §5.1a, discharged structurally rather than
 case by case. `hyphen` (R₄) converts some U+002D to U+2011: no verdict changes, because a U+002D
 `hyphen` claims is intra-word and `dashes` had already declined it under P1, and because step 6
-and the cluster alphabet treat `DASH` and `INERT-DASH` alike. `quotes` (R₅), `apostrophe` (R₆) and
-`symbols` (R₇) emit characters in none of this rule's classes and never change spacing. `ranges`
+and the cluster alphabet treat `DASH` and `INERT-DASH` alike. `quotes` (R₅) and `apostrophe` (R₆) emit
+characters in none of this rule's classes and never change spacing. `symbols` (R₇) never changes
+spacing either. Its U+00D7 is in none of this rule's classes; its U+00B1
+replaces a span holding a U+002D, and steps 7 and 8 read the sign as that hyphen (spec 1.33.1). `ranges`
 (order 25, runs earlier in the same pass) is covered by §5.3 above.
 
 ### 5.5 Conclusion
