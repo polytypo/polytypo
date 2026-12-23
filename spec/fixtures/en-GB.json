@@ -2065,6 +2065,22 @@
       "in": "1⁠×2-5",
       "out": "1⁠×2⁠–⁠5",
       "note": "1.33.1, ranges.md §3.2 G1: the read left of U+00D7 is raw, so a U+2060 there is not a digit and the range converts."
+    },
+    {
+      "id": "en-gb-dashes-joiner-before-suffix-symbol",
+      "rule": "dashes",
+      "mode": "text",
+      "in": "5%--5⁠%--a",
+      "out": "5%--5⁠%--a",
+      "note": "1.33.1, dashes.md §3.2 step 8 p1: the step over a closed-up symbol reads the effective neighbour beyond it, so the second token sees the range member `5<U+2060>%`. 1.33.0 spaced it and converted the first token on a second call."
+    },
+    {
+      "id": "en-gb-dashes-joiner-after-prefix-symbol",
+      "rule": "dashes",
+      "mode": "text",
+      "in": "a--$⁠15-$20",
+      "out": "a--$⁠15-$20",
+      "note": "1.33.1, dashes.md §3.2 step 8 p1: the step over a closed-up symbol reads the effective neighbour beyond it, the mirror on the right side, with a prefix symbol."
     }
   ]
 }

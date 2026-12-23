@@ -288,12 +288,12 @@ conversion loss therefore also lands in `fr`, `fr-CA`, `it`, `nl`, `pt-BR`, `pt-
 worse trade than a conversion nobody has asked for in seven locales.
 
 **The accepted cost, stated plainly.** Widening candidacy moves tokens **out of** `dashes`, and
-`ranges` is off by default, so text that `dashes` used to change now changes only when a caller
-turns `ranges` on — and in the ten locales whose `dash.range` is `"none"`, not even then:
+`ranges` was off by default until spec 1.33.0, so through 1.32.0 text that `dashes` used to change
+changed only when a caller turned `ranges` on — and in the locales whose `dash.range` is `"none"`, not even then:
 `$15 - $20` gave `$15 — $20` in `fr` through spec 1.2.0 and is a permanent no-op from 1.3.0. The affected shapes are the **spaced and multi-hyphen** ones, because a lone
 tight hyphen between two non-spaces was never converted by `dashes` either: `$15 - $20` gave
-`$15—$20` in `en-US` before this section and is a no-op with default options after it, while
-`$15-$20` was already a no-op and now converts when `ranges` is on. That is the same behaviour `$15 - 20` has had since spec 0.5.0 — the
+`$15—$20` in `en-US` before this section and, through 1.32.0, was a no-op with default options
+after it, while `$15-$20` was already a no-op and converts when `ranges` is on. That is the same behaviour `$15 - 20` has had since spec 0.5.0 — the
 change makes the two consistent rather than introducing an inconsistency — and the alternative is
 worse than the cost: declining `$15-$20` does not leave `$15–20`, it leaves `$15-$20`, a hyphen
 where every reading of every source above wants a dash.
@@ -377,7 +377,7 @@ indistinguishable choices.
 
 **`ranges` converts `Figure 5-10` to `Figure 5⁠–⁠10`** (by default since 1.33.0), exactly as it
 converts a genuine range, and likewise `ISSN 2307-3047` and a level score `1-1`. This is not an oversight this document is unaware of — it is the
-residual ambiguity §1 names as the reason the rule is opt-in. Leaving `ranges` on is a choice to
+residual ambiguity §1 names as the reason the rule was opt-in. Leaving `ranges` on is a choice to
 accept that an identifier or compound label sharing the digit-hyphen-digit shape will be
 converted alongside genuine ranges; the caller has no bounded, cited mechanism this project can
 offer to tell the two apart (§1), and `rules: {ranges: false}` is the way out. A future spec version could add a cited, closed `dash.labelWords` list

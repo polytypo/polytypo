@@ -256,7 +256,8 @@ letter, and is shown not to change a form's boundary in `nbsp.md` §5, compositi
 against `I₄` (the unit ends in a letter or at the form's hyphen, which N5's right-context guard
 declines); N5's deletion exposes a code point that is neither a letter nor a hyphen (U2, U3), and every form
 begins with one or the other; `symbols`
-deletes only `(`…`)` spans; `quotes` (0.3.0) deletes only a run whose landing is in
+replaces a `(`…`)` span or `+/-` with a sign, and `x` between digits with U+00D7, none of them a
+letter or a hyphen; `quotes` (0.3.0) deletes only a run whose landing is in
 `ALNUM ∪ QUOTEMARK`, but the deletion always removes an `INLINE-SPACE` run that is *not itself*
 inside a word — `hyphen`'s `WORDISH = ALNUM ∪ HYPHENISH` excludes both a U+0020 and a quote
 glyph, so the deletion never lands inside a listed form (`quotes.md` 5). `I₄` is preserved.

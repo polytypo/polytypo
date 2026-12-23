@@ -16,7 +16,7 @@ changelog whose entries are about invisible characters has to show them somehow.
 
 A second run no longer changes text holding `x` or `+/-` next to numbers.
 
-- Text is now stable on a second run where the multiplication sign or plus-minus sign is written next to a dash. On 1.33.0 (`en-GB`, default rules) `1x2-5` came back as `1×2-5`, and running that again turned the hyphen into a range dash; `+/-5 - 10` and `+/-5--word` also changed again on the second run. The first result is now final. Cost: the same is true of signs you typed yourself, so `2×3-4`, `±5-10` and `±5--word` keep their hyphens. With spaces, as in `2 x 3-4`, ranges convert as before; `± 5-10` still converts except where the range dash is spaced (`bg`, `hr`, `sk`), which leave it as typed.
+- Text is now stable on a second run where the multiplication sign or plus-minus sign is written next to a dash. On 1.33.0 (`en-GB`, default rules) `1x2-5` came back as `1×2-5`, and running that again turned the hyphen into a range dash; `+/-5 - 10` and `+/-5--word` also changed again on the second run. The first result is now final. Cost: the same is true of signs you typed yourself, so `2×3-4`, `±5-10` and `±5--word` keep their hyphens. With spaces, as in `2 x 3-4`, ranges convert as before; `± 5-10` still converts except where the range dash is spaced (`bg`, `hr`, `sk`), which leave it as typed. An invisible U+2060 (word joiner) between a number and a closed-up `%` or currency sign, as in `5%--5⁠%--a`, no longer makes a second run change the text either.
 
 ## 1.33.0 — 26 November 2026
 
